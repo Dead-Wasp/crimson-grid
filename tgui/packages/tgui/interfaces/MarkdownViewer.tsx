@@ -27,7 +27,8 @@ type MarkdownRendererProps = {
 };
 
 export const MarkdownRenderer = (props: MarkdownRendererProps) => {
-  let { content, sanitize } = props;
+  const { sanitize = true } = props; // CORVAX EDIT CHANGE - ORIGINAL: let { content, sanitize } = props;
+  let { content } = props;
 
   content = marked(content, { async: false });
   if (sanitize) {
@@ -35,8 +36,4 @@ export const MarkdownRenderer = (props: MarkdownRendererProps) => {
   }
 
   return <div dangerouslySetInnerHTML={{ __html: content }} />;
-};
-
-MarkdownRenderer.defaultProps = {
-  sanitize: true,
 };

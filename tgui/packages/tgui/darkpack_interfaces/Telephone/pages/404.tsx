@@ -1,4 +1,12 @@
 // THIS IS A DARKPACK UI FILE
+const escapeHtml = (text: string) =>
+  String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 export const browser_404 = (siteName: string) => `
 <style>
 	* {
@@ -37,6 +45,6 @@ export const browser_404 = (siteName: string) => `
 </style>
 <div class="error-container">
 	<h1>Ошибка 404</h1>
-	<p>Страница "${siteName}" не найдена</p>
+	<p>Страница "${escapeHtml(siteName)}" не найдена</p>
 </div>
 `;

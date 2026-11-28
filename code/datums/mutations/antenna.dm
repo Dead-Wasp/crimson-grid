@@ -166,7 +166,7 @@
 		to_chat(examined, span_danger("You feel something foreign enter your mind."))
 		log_info += "Target alerted!"
 
-	to_chat(examiner, boxed_message(span_notice("<i>You analyze [examined]'s current thoughts...</i><br>&emsp;\"[read_text]\"...")))
+	to_chat(examiner, boxed_message(span_notice("<i>You analyze [examined]'s current thoughts...</i><br>&emsp;\"[html_encode(read_text)]\"..."))) // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: to_chat(examiner, boxed_message(span_notice("<i>You analyze [examined]'s current thoughts...</i><br>&emsp;\"[read_text]\"...")))
 	log_info += "Current thought: \"[read_text]\""
 
 	log_combat(examiner, examined, "mind read (triggered on examine)", null, "info: [english_list(log_info, and_text = ", ")]")

@@ -134,19 +134,19 @@
 		if("setName")
 			if(!(internal_picture && can_edit_metadata))
 				return FALSE
-			current_picture_name = trim(params["value"], PREVENT_CHARACTER_TRIM_LOSS(32))
+			current_picture_name = html_encode(trim(params["value"], PREVENT_CHARACTER_TRIM_LOSS(32))) // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: current_picture_name = trim(params["value"], PREVENT_CHARACTER_TRIM_LOSS(32))
 			return TRUE
 
 		if("setDesc")
 			if(!(internal_picture && can_edit_metadata))
 				return
-			current_picture_desc = trim(params["value"], PREVENT_CHARACTER_TRIM_LOSS(128))
+			current_picture_desc = html_encode(trim(params["value"], PREVENT_CHARACTER_TRIM_LOSS(128))) // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: current_picture_desc = trim(params["value"], PREVENT_CHARACTER_TRIM_LOSS(128))
 			return TRUE
 
 		if("setCaption")
 			if(!(internal_picture && can_edit_metadata))
 				return
-			current_picture_caption = trim(params["value"], PREVENT_CHARACTER_TRIM_LOSS(256))
+			current_picture_caption = html_encode(trim(params["value"], PREVENT_CHARACTER_TRIM_LOSS(256))) // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: current_picture_caption = trim(params["value"], PREVENT_CHARACTER_TRIM_LOSS(256))
 			return TRUE
 
 		if("savePhoto")
