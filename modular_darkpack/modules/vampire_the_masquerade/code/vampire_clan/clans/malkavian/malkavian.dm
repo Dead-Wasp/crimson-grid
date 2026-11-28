@@ -124,7 +124,7 @@ GLOBAL_LIST_EMPTY(madness_network)
 	if(CAN_BYPASS_FILTER(clicker) ? null : is_ic_filtered(mad_speak))
 		//before we inadvertently obfuscate the message to pass filters, filter it first.
 		//as funny as malkavians saying "amogus" would be, the filter also includes slurs... how unfortunate.
-		to_chat(clicker, span_warning("В сообщении есть слово, запрещённое в IC-чате! Советуем перечитать правила сервера.\n<span replaceRegex='show_filtered_ic_chat'>\"[mad_speak]\"</span>"))
+		to_chat(clicker, span_warning("В сообщении есть слово, запрещённое в IC-чате! Советуем перечитать правила сервера.\n<span replaceRegex='show_filtered_ic_chat'>\"[html_encode(mad_speak)]\"</span>"))
 		SSblackbox.record_feedback("tally", "ic_blocked_words", 1, LOWER_TEXT(config.ic_filter_regex.match))
 		return
 	if(!mad_speak)

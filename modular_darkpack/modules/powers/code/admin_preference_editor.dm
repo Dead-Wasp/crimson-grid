@@ -214,7 +214,7 @@
 					target_mob.give_st_power(discipline_path, new_level) // and add them immediately, too
 			var/character_name = target_prefs.read_preference(/datum/preference/name/real_name)
 			target_prefs.save_character()
-			message_admins("[key_name_admin(ui.user)] set [disc_path] to level [new_level] for [ADMIN_LOOKUPFLW(target_ckey)]'s character [character_name]).")
+			message_admins("[key_name_admin(ui.user)] set [html_encode(disc_path)] to level [new_level] for [ADMIN_LOOKUPFLW(target_ckey)]'s character [character_name]).")
 			log_admin("[key_name_admin(ui.user)] set [disc_path] to level [new_level] for [ADMIN_LOOKUPFLW(target_ckey)]'s character [character_name]).")
 			return TRUE
 
@@ -330,7 +330,7 @@
 				target_prefs.revoke_whitelist(whitelist_id)
 			target_prefs.save_preferences()
 			var/granted_revoked = should_grant ? "granted" : "revoked"
-			message_admins("[key_name_admin(ui.user)] [granted_revoked] whitelist '[whitelist_id]' for [ADMIN_LOOKUPFLW(target_ckey)].")
+			message_admins("[key_name_admin(ui.user)] [granted_revoked] whitelist '[html_encode(whitelist_id)]' for [ADMIN_LOOKUPFLW(target_ckey)].")
 			log_admin("[key_name_admin(ui.user)] [granted_revoked] whitelist '[whitelist_id]' for [ADMIN_LOOKUPFLW(target_ckey)].")
 			// SSoverwatch.record_action(null, "[key_name_admin(ui.user)] [granted_revoked] whitelist '[whitelist_id]' for [ADMIN_LOOKUPFLW(target_ckey)].")
 			return TRUE

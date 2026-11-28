@@ -1,4 +1,12 @@
 // THIS IS A DARKPACK UI FILE
+const escapeHtml = (text: string) =>
+  String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 export const browser_gooble = (showResults = false, searchQuery = '') => `
 <style>
 	@keyframes ripple {
@@ -235,7 +243,7 @@ ${!showResults ? `
 			class="search-box"
 			placeholder="Поиск в Gooble или адрес сайта"
 			aria-label="Поиск"
-			value="${searchQuery}"
+			value="${escapeHtml(searchQuery)}"
 		/>
 	</div>
 
@@ -257,12 +265,12 @@ ${!showResults ? `
 		<input
 			type="text"
 			class="results-search-box"
-			value="${searchQuery || 'ваш запрос'}"
+			value="${escapeHtml(searchQuery || 'ваш запрос')}"
 			readonly
 		/>
 	</div>
 
-	<div class="results-stats">По запросу "${searchQuery || 'ваш запрос'}" ничего не найдено</div>
+	<div class="results-stats">По запросу "${escapeHtml(searchQuery || 'ваш запрос')}" ничего не найдено</div>
 
 	<div class="no-results">
 		<h2>По вашему запросу ничего не нашлось.</h2>

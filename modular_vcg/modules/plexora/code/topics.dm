@@ -35,7 +35,7 @@
 		if("failsafe")
 			new /datum/controller/failsafe()
 			SSblackbox.record_feedback("tally", "admin_verb", 1, "PLX: Restart Failsafe Controller")
-	message_admins("PLEXORA: @[username] ([userid]) has restarted the [controller] controller from the Discord.")
+	message_admins("PLEXORA: @[html_encode(username)] ([html_encode(userid)]) has restarted the [html_encode(controller)] controller from the Discord.")
 
 
 /datum/world_topic/plx_globalnarrate
@@ -291,7 +291,7 @@
 		return list("error" = PLEXORA_ERROR_CLIENTNOMOB)
 
 	return list(
-		"success" = client_mob.emote(emote, message = emote_args, intentional = FALSE)
+		"success" = client_mob.emote(emote, message = html_encode(emote_args), intentional = FALSE)
 	)
 
 /datum/world_topic/plx_forcesay
@@ -403,9 +403,9 @@
 		return list("error" = PLEXORA_ERROR_CLIENTNOTEXIST)
 
 
-	to_chat_immediate(client, span_boldannounce("Вас отключил от сервера администратор [kicker]. Причина: [reason]"))
+	to_chat_immediate(client, span_boldannounce("Вас отключил от сервера администратор [html_encode(kicker)]. Причина: [html_encode(reason)]"))
 	log_admin("Discord: [kicker] has kicked [key_name(client)] from the server! Reason: [reason]")
-	message_admins("Discord: [kicker] has kicked [key_name_admin(client)] from the server! Reason: [reason]")
+	message_admins("Discord: [html_encode(kicker)] has kicked [key_name_admin(client)] from the server! Reason: [html_encode(reason)]")
 	qdel(client)
 	if (clear_prefs_cache)
 		GLOB.preferences_datums -= ckey
@@ -487,7 +487,7 @@
 	if(!message)
 		return list("error" = PLEXORA_ERROR_SANITIZATION_FAILED)
 
-	GLOB.ticket_manager.add_external_ticket_message(stealth ? "Администратор" : "[sender]", ckey(sender), ticket, message)
+	GLOB.ticket_manager.add_external_ticket_message(stealth ? "Администратор" : "[html_encode(sender)]", ckey(sender), ticket, message)
 	// CORVAX EDIT CHANGE END
 
 // TODO: Uncomment when mentors are implemented
@@ -554,7 +554,7 @@
 	msg = keywords_lookup(msg)
 
 	// TODO: Load sender's color prefs? idk
-	msg = span_adminsay("[span_prefix("ADMIN (DISCORD):")] <EM>[sender]</EM>: <span class='message linkify'>[msg]</span>")
+	msg = span_adminsay("[span_prefix("ADMIN (DISCORD):")] <EM>[html_encode(sender)]</EM>: <span class='message linkify'>[msg]</span>")
 
 	to_chat(GLOB.admins,
 		type = MESSAGE_TYPE_ADMINCHAT,
@@ -593,7 +593,7 @@
 		SEND_SOUND(iter_mentor_client.mob, sound('sound/misc/bloop.ogg'))
 
 	log_mentor("MSAY(DISCORD): [sender] : [msg]")
-	msg = "<b><font color='#7544F0'><span class='prefix'>DISCORD:</span> <EM>[sender]</EM>: <span class='message linkify'>[msg]</span></font></b>"
+	msg = "<b><font color='#7544F0'><span class='prefix'>DISCORD:</span> <EM>[html_encode(sender)]</EM>: <span class='message linkify'>[msg]</span></font></b>"
 
 	to_chat(GLOB.admins | GLOB.mentors,
 		type = MESSAGE_TYPE_MODCHAT,

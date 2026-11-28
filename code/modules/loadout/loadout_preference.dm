@@ -66,6 +66,20 @@
 			if(optional_loadout_owner)
 				to_chat(optional_loadout_owner, span_boldnotice("The saved colors for [loadout_item.name] \
 					in your character loadout were invalid and have been reset."))
+		// CORVAX EDIT ADDITION START - CHAT_XSS
+		var/saved_name = data?[INFO_NAMED]
+		if(!isnull(saved_name))
+			if(istext(saved_name))
+				data[INFO_NAMED] = STRIP_HTML_SIMPLE(saved_name, MAX_NAME_LEN)
+			else
+				data -= INFO_NAMED
+		var/saved_desc = data?[INFO_DESCRIPTION]
+		if(!isnull(saved_desc))
+			if(istext(saved_desc))
+				data[INFO_DESCRIPTION] = STRIP_HTML_SIMPLE(saved_desc, MAX_NAME_LEN)
+			else
+				data -= INFO_DESCRIPTION
+		// CORVAX EDIT ADDITION END
 		LAZYSET(sanitized_list, real_path, data)
 
 	return sanitized_list
