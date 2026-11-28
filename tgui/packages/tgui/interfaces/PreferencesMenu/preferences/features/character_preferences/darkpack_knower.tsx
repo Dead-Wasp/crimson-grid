@@ -2,8 +2,8 @@
 import { CheckboxInput, type FeatureToggle } from '../base';
 
 export const masquerade_knower: FeatureToggle = {
-  name: 'Is Supernatural Knower',
+  name: 'Знающий о Мире Тьмы',
   description:
-    'If checked, it will be known that you know about the supernatural world, despite being human.',
+    'Если поставить галочку, то станет известно, что вы знаете о сверхъестественном мире, несмотря на то, что являетесь человеком.',
   component: CheckboxInput,
 };

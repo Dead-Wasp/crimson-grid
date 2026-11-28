@@ -1,9 +1,11 @@
 // Protean 4 buffs
 /mob/living/basic/pet/dog/wolf/protean
-	maxHealth = 400
-	health = 400
-	melee_damage_lower = 40
-	melee_damage_upper = 40
+	maxHealth = 150	// CORVAX EDIT
+	health = 150	// CORVAX EDIT
+	bloodpool = 1	// CORVAX EDIT
+	maxbloodpool = 1	// CORVAX EDIT
+	melee_damage_lower = 15	// CORVAX EDIT
+	melee_damage_upper = 25	// CORVAX EDIT
 	melee_attack_cooldown = 8
 	random_wolf_color = FALSE
 	speed = -0.4
@@ -24,10 +26,12 @@
 
 
 /mob/living/basic/bear/vampire/protean
-	maxHealth = 500
-	health = 500
-	melee_damage_lower = 60
-	melee_damage_upper = 60
+	maxHealth = 200	// CORVAX EDIT
+	health = 200	// CORVAX EDIT
+	bloodpool = 1	// CORVAX EDIT
+	maxbloodpool = 1	// CORVAX EDIT
+	melee_damage_lower = 25	// CORVAX EDIT
+	melee_damage_upper = 35	// CORVAX EDIT
 	melee_attack_cooldown = 10
 	speed = -0.2
 	slowed_by_drag = FALSE
@@ -44,8 +48,10 @@
 /mob/living/basic/pet/cat/protean
 	name = "cat"
 	desc = "Киса!!"
-	maxHealth = 300
-	health = 300
+	maxHealth = 125	// CORVAX EDIT
+	health = 125	// CORVAX EDIT
+	bloodpool = 1	// CORVAX EDIT
+	maxbloodpool = 1	// CORVAX EDIT
 	speed = -0.8
 	melee_damage_lower = 10
 	melee_damage_upper = 10
@@ -82,11 +88,13 @@
 /mob/living/basic/pet/cat/protean/jaguar
 	name = "Jaguar"
 	desc = "Fast Kitty!!"
-	maxHealth = 400
-	health = 400
+	maxHealth = 225	// CORVAX EDIT
+	health = 225	// CORVAX EDIT
+	bloodpool = 1	// CORVAX EDIT
+	maxbloodpool = 1	// CORVAX EDIT
 	speed = -0.6
-	melee_damage_lower = 60
-	melee_damage_upper = 60
+	melee_damage_lower = 25	// CORVAX EDIT
+	melee_damage_upper = 35	// CORVAX EDIT
 	melee_attack_cooldown = 8
 	mob_size = MOB_SIZE_LARGE
 	icon_state = "jaguar"
@@ -105,10 +113,12 @@
 /mob/living/basic/pet/cat/protean/puma
 	name = "Puma"
 	desc = "Sneaky Kitty!"
-	maxHealth = 300
-	health = 300
+	maxHealth = 200	// CORVAX EDIT
+	health = 200	// CORVAX EDIT
+	bloodpool = 1	// CORVAX EDIT
+	maxbloodpool = 1	// CORVAX EDIT
 	speed = -0.4
-	melee_damage_lower = 30
+	melee_damage_lower = 20	// CORVAX EDIT
 	melee_damage_upper = 30
 	melee_attack_cooldown = 8
 	mob_size = MOB_SIZE_LARGE

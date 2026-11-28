@@ -18,11 +18,11 @@
 	new /datum/data/vending_product("Гримуар Пути Громовержца (уровень V)",	/obj/item/path_spellbook/levinbolt/level5, 270),
 
 	// CRIMSON GRID EDIT START - Movement of the Mind
-	new /datum/data/vending_product("Movement of the Mind Spellbook (Level I)",	/obj/item/path_spellbook/movement_of_mind/level1,	130),
-	new /datum/data/vending_product("Movement of the Mind Spellbook (Level II)",	/obj/item/path_spellbook/movement_of_mind/level2,	180),
-	new /datum/data/vending_product("Movement of the Mind Spellbook (Level III)",	/obj/item/path_spellbook/movement_of_mind/level3,	210),
-	new /datum/data/vending_product("Movement of the Mind Spellbook (Level IV)",	/obj/item/path_spellbook/movement_of_mind/level4,	240),
-	new /datum/data/vending_product("Movement of the Mind Spellbook (Level V)",	/obj/item/path_spellbook/movement_of_mind/level5, 270),
+	new /datum/data/vending_product("Гримуар Пути Мановение Мысли (уровень I)",	/obj/item/path_spellbook/movement_of_mind/level1,	130),
+	new /datum/data/vending_product("Гримуар Пути Мановение Мысли (уровень II)",	/obj/item/path_spellbook/movement_of_mind/level2,	180),
+	new /datum/data/vending_product("Гримуар Пути Мановение Мысли (уровень III)",	/obj/item/path_spellbook/movement_of_mind/level3,	210),
+	new /datum/data/vending_product("Гримуар Пути Мановение Мысли (уровень IV)",	/obj/item/path_spellbook/movement_of_mind/level4,	240),
+	new /datum/data/vending_product("Гримуар Пути Мановение Мысли (уровень V)",	/obj/item/path_spellbook/movement_of_mind/level5, 270),
 	// CRIMSON GRID EDIT END
 	// ARTIFACTS
 	// Lower tier artifacts
