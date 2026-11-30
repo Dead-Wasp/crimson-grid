@@ -24,7 +24,7 @@
 		new /datum/data/vending_product("Ручной сварочный аппарат", /obj/item/weldingtool),
 		new /datum/data/vending_product("Аварийный сварочный аппарат", /obj/item/weldingtool/mini, 15),
 		new /datum/data/vending_product("Сварочная маска", /obj/item/clothing/head/utility/welding, 100),
-		new /datum/data/vending_product("Сварочный противогаз", /obj/item/clothing/mask/gas/welding, 200),
+		//	new /datum/data/vending_product("Сварочный противогаз", /obj/item/clothing/mask/gas/welding, 200),	// CORVAX EDIT REMOVAL
 		new /datum/data/vending_product("Сварочная каска", /obj/item/clothing/head/utility/hardhat/welding, 200),
 		new /datum/data/vending_product("Сварочные очки", /obj/item/clothing/glasses/welding, 50),
 		new /datum/data/vending_product("Диэлектрические перчатки", /obj/item/clothing/gloves/color/yellow),
@@ -34,13 +34,16 @@
 		new /datum/data/vending_product("Ткань", /obj/item/stack/sheet/cloth, 5),
 		new /datum/data/vending_product("Набор для ремонта двери", /obj/item/door_repair_kit, 300),
 		new /datum/data/vending_product("Доска", /obj/item/stack/sheet/mineral/wood, 10),
+		new /datum/data/vending_product("Связка досок", /obj/item/stack/sheet/mineral/wood/fifty, 450), // CRIMSON EDIT ADD
 		new /datum/data/vending_product("Бамбуковые черенки", /obj/item/stack/sheet/mineral/bamboo, 10),
 		new /datum/data/vending_product("Бронзовый лист", /obj/item/stack/sheet/bronze, 10),
 		new /datum/data/vending_product("Песчаник", /obj/item/stack/sheet/mineral/sandstone, 10),
 		new /datum/data/vending_product("Скотч", /obj/item/stack/medical/wrap/sticky_tape/duct, 20),
 		new /datum/data/vending_product("Липкая лента", /obj/item/stack/medical/wrap/sticky_tape, 20),
 		new /datum/data/vending_product("Лист кожи", /obj/item/stack/sheet/leather, 10),
+		new /datum/data/vending_product("Дистанционный сигнализатор", /obj/item/assembly/signaler, 50), // CRIMSON EDIT ADD - bombs
 		new /datum/data/vending_product("Лист железа", /obj/item/stack/sheet/iron, 10),
+		new /datum/data/vending_product("Связка железных листов", /obj/item/stack/sheet/iron/fifty, 450), // CRIMSON EDIT ADD
 		new /datum/data/vending_product("Лист стекла", /obj/item/stack/sheet/glass, 10),
 		new /datum/data/vending_product("Лист пластика", /obj/item/stack/sheet/plastic, 10),
 		new /datum/data/vending_product("Лист картона", /obj/item/stack/sheet/cardboard, 10),
