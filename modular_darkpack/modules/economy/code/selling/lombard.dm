@@ -63,7 +63,7 @@
 
 	// CRIMSON EDIT ADDITION START - drug dealing
 	if(black_market && !selling_comp.black_market_allowed)
-		to_chat(user, span_warning("The dealer doesn't accept [tool], but you might be able to peddle it on the street."))
+		to_chat(user, span_warning("[capitalize(tool.declent_ru(ACCUSATIVE))] здесь не берут. Попробуйте сбыть это на улице.")) // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: to_chat(user, span_warning("The dealer doesn't accept [tool], but you might be able to peddle it on the street."))
 		return ITEM_INTERACT_BLOCKING
 	// CRIMSON EDIT ADDITION END - drug dealing
 
@@ -144,6 +144,7 @@
 
 /// calculate the actual sale price for an item - each success adds var/cost from selling component
 /obj/lombard/proc/calculate_sale_price(obj/item/sold, mob/living/user, datum/component/selling/selling_comp, negotiation_success_count = null)
+	return negotiate_sale_price(sold, user, selling_comp, negotiation_success_count) // CORVAX EDIT ADD - ECONOMY
 	var/base_price = selling_comp.cost
 
 	// handle for stacks - gold bars from bank vaults for example
@@ -191,6 +192,8 @@
 		to_chat(user, span_alert("За прилавком никого нет, продать вам что-то некому..."))
 		return
 
+	if(try_sell_carcass(sold, user)) // CORVAX EDIT ADD - ECONOMY
+		return // CORVAX EDIT ADD - ECONOMY
 	var/datum/component/selling/selling_comp = sold.GetComponent(/datum/component/selling)
 	if(!selling_comp)
 		to_chat(user, span_warning("[capitalize(sold.declent_ru(ACCUSATIVE))] здесь не продать."))
@@ -202,7 +205,7 @@
 
 	// CRIMSON EDIT ADDITION START - drug dealing
 	if(black_market && !selling_comp.black_market_allowed)
-		to_chat(user, span_warning("The dealer doesn't accept [sold], but you might be able to peddle it on the street."))
+		to_chat(user, span_warning("[capitalize(sold.declent_ru(ACCUSATIVE))] здесь не берут. Попробуйте сбыть это на улице.")) // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: to_chat(user, span_warning("The dealer doesn't accept [sold], but you might be able to peddle it on the street."))
 		return
 	// CRIMSON EDIT ADDITION END - drug dealing
 

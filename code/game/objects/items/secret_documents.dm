@@ -88,5 +88,5 @@
 // CRIMSON EDIT ADD START - Sell Valuables
 /obj/item/documents/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/selling, 300, "documents", TRUE)	// CORVAX EDIT
+	AddComponent(/datum/component/selling, 1000, "documents", TRUE)
 // CRIMSON EDIT ADD END - Sell Valuables
