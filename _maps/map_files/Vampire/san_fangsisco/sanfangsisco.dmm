@@ -59991,8 +59991,8 @@
 	pixel_y = 10
 	},
 /obj/effect/bump_teleporter{
-	id = "millenium_lastfloor";
-	id_target = "millenium_floor4fall";
+	id = "glasswalker_basement";
+	id_target = "glasswalker_techshop";
 	mouse_opacity = 0
 	},
 /obj/structure/cable/layer1,

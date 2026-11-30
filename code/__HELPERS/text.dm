@@ -350,11 +350,11 @@
 
 /// Returns a string with the first word of the string capitalized.
 /proc/capitalize(input)
-	return replacetext(input, regex(@"[^A-z]*?([A-z]*)"), /proc/capitalize_word)
+	return replacetext(input, regex(@"[^A-Za-zА-Яа-яЁё]*?([A-Za-zА-Яа-яЁё]*)"), /proc/capitalize_word) // CORVAX EDIT CHANGE - Cyrillic. ORIGINAL: return replacetext(input, regex(@"[^A-z]*?([A-z]*)"), /proc/capitalize_word)
 
 /// Returns a string with the first letter of each word capitialized
 /proc/full_capitalize(input)
-	return replacetext(input, regex(@"[^A-z]*?([A-z]*)", "g"), /proc/capitalize_word)
+	return replacetext(input, regex(@"[^A-Za-zА-Яа-яЁё]*?([A-Za-zА-Яа-яЁё]*)", "g"), /proc/capitalize_word) // CORVAX EDIT CHANGE - Cyrillic. ORIGINAL: return replacetext(input, regex(@"[^A-z]*?([A-z]*)", "g"), /proc/capitalize_word)
 
 /// Capitalizes the first symbol in a passed string. Unsafe when used with BYOND string macros, use capitalize() instead!
 /proc/capitalize_word(t)
