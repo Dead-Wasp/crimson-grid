@@ -1,5 +1,6 @@
 /datum/component/selling/RegisterWithParent()
 	. = ..()
+	apply_price_override()
 	RegisterSignal(parent, COMSIG_ATOM_EXAMINE, PROC_REF(examine_sale_value))
 
 /datum/component/selling/UnregisterFromParent()
@@ -13,11 +14,14 @@
 	var/mob/living/examiner = user
 	if(examiner.st_get_stat(STAT_FINANCE) < 3 || !can_sell())
 		return
-	var/base_price = cost
-	if(istype(parent, /obj/item/stack))
-		var/obj/item/stack/stack = parent
-		base_price *= stack.amount
+	var/base_price = cost * sale_units(parent)
 	if(illegal)
 		examine_list += span_notice("Предметом интересовались на чёрном рынке. Базовая стоимость - [base_price]$")
 	else
 		examine_list += span_notice("Предмет можно сдать в ломбард. Базовая стоимость - [base_price]$")
+	var/datum/sale_demand/demand = get_sale_demand(object_category)
+	var/level = demand.current()
+	if(level < SALE_DEMAND_LOW)
+		examine_list += span_warning("Сейчас такое почти не берут.")
+	else if(level < SALE_DEMAND_REDUCED)
+		examine_list += span_notice("Сейчас такое берут неохотно.")

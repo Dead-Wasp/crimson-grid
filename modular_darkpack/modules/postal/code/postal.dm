@@ -15,7 +15,7 @@
 	if(.)
 		return
 	if(money >= 10)
-		new /obj/item/letter(loc)
+		user.put_in_hands(new /obj/item/letter(loc)) // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: new /obj/item/letter(loc)
 		say("Новое письмо выдано!")
 		money = max(0, money-10)
 	else
@@ -30,7 +30,8 @@
 		return ITEM_INTERACT_SUCCESS
 
 	if(istype(tool, /obj/item/mark))
-		new /obj/item/stack/dollar(loc, 30)
+		if(!pay_delivery(user, tool)) // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: new /obj/item/stack/dollar(loc, 30)
+			return ITEM_INTERACT_BLOCKING // CORVAX EDIT ADD - ECONOMY
 		say("Доставка подтверждена!")
 		qdel(tool)
 		return ITEM_INTERACT_SUCCESS
@@ -60,7 +61,7 @@
 	. = ..()
 	var/list/mail_recipients = list()
 	for(var/mob/living/carbon/human/alive in GLOB.player_list)
-		if(alive.stat != DEAD)
+		if(alive.stat != DEAD && alive != usr) // CORVAX EDIT CHANGE - ECONOMY, no letters to the buyer. ORIGINAL: if(alive.stat != DEAD)
 			mail_recipients += alive
 	if(length(mail_recipients))
 		var/mob/mail_target = pick(mail_recipients)

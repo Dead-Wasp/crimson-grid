@@ -390,7 +390,7 @@
 		if (!minion_crafter)
 			return
 		if (length(minion_crafter?.beastmaster_minions) >= minion_crafter.st_get_stat(STAT_LEADERSHIP) + 1)
-			return ", too many minions are enlisted under you!"
+			return ": у вас слишком много приспешников!"
 	// DARKPACK EDIT ADD END
 
 	if(recipe.placement_checks & STACK_CHECK_CARDINALS)

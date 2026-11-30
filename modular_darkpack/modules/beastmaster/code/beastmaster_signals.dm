@@ -5,6 +5,10 @@
 		toggle_follow.Grant(src)
 		var/datum/action/beastmaster_command/end_aggression/endaggro = new()
 		endaggro.Grant(src)
+		// CORVAX EDIT START
+		var/datum/action/beastmaster_command/sic_em/sic_em = new()
+		sic_em.Grant(src)
+		// CORVAX EDIT END
 
 /mob/living/carbon/human/proc/unregister_beastmaster_signals()
 	//remove action buttons

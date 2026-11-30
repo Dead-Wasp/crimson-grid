@@ -87,8 +87,8 @@
 	clothing_traits = list(TRAIT_UNMASQUERADE)
 
 /datum/armor/fleshcoat
-	melee = 50
-	bullet = 50
+	melee = 60	// CORVAX EDIT
+	bullet = 60	// CORVAX EDIT
 	laser = 10
 	energy = 10
 	bomb = 25

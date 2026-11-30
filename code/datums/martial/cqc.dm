@@ -24,6 +24,34 @@
 	UnregisterSignal(remove_from, list(COMSIG_ATOM_ATTACKBY, COMSIG_LIVING_CHECK_BLOCK))
 	return ..()
 
+// CORVAX EDIT START
+/datum/martial_art/cqc/proc/cqc_attack_hits(mob/living/attacker, mob/living/defender, roll_type = /datum/storyteller_roll/attack/cqc)
+	if(HAS_TRAIT(attacker, TRAIT_PERFECT_ATTACKER))
+		return TRUE
+	var/datum/storyteller_roll/cqc_roll = new roll_type()
+	return cqc_roll.st_roll(attacker, defender) == ROLL_SUCCESS
+
+/datum/martial_art/cqc/proc/cqc_roll_damage(mob/living/attacker, mob/living/defender, base_force, roll_type = /datum/storyteller_roll/damage/cqc)
+	if(HAS_TRAIT(attacker, TRAIT_PERFECT_ATTACKER))
+		return base_force
+	var/bonus_dice = FORCE_TO_DICE_POOL(base_force)
+	if(prob(LEFTOVER_FORCE_TO_PERCENT(base_force)))
+		bonus_dice++
+	var/datum/storyteller_roll/cqc_roll = new roll_type()
+	return max(cqc_roll.st_roll(attacker, defender, bonus_dice) TTRPG_DAMAGE, 1 TTRPG_DAMAGE)
+
+/datum/martial_art/cqc/proc/cqc_whiff(mob/living/attacker, mob/living/defender, move_name)
+	attacker.do_attack_animation(defender)
+	defender.visible_message(
+		span_danger("[capitalize(attacker.declent_ru(NOMINATIVE))] промахивается приёмом \"[move_name]\" по [defender.declent_ru(DATIVE)]!"),
+		span_userdanger("[capitalize(attacker.declent_ru(NOMINATIVE))] промахивается приёмом \"[move_name]\" по вам!"),
+		span_hear("Вы слышите свист промаха!"),
+		COMBAT_MESSAGE_RANGE,
+		attacker,
+	)
+	to_chat(attacker, span_warning("Вы промахиваетесь приёмом \"[move_name]\" по [defender.declent_ru(DATIVE)]!"))
+// CORVAX EDIT END
+
 ///Signal from getting attacked with an item, for a special interaction with touch spells
 /datum/martial_art/cqc/proc/on_attackby(mob/living/cqc_user, obj/item/attack_weapon, mob/attacker, list/modifiers)
 	SIGNAL_HANDLER
@@ -78,10 +106,10 @@
 	return SUCCESSFUL_BLOCK
 
 
-/datum/martial_art/cqc/reset_streak(mob/living/new_target)
+/datum/martial_art/cqc/reset_streak(mob/living/new_target, update_icon = TRUE)
 	if(!IS_WEAKREF_OF(new_target, restraining_mob))
 		restraining_mob = null
-	return ..()
+	return ..(new_target, update_icon)
 
 /datum/martial_art/cqc/proc/check_streak(mob/living/attacker, mob/living/defender)
 	if(findtext(streak, SLAM_COMBO))
@@ -104,6 +132,9 @@
 /datum/martial_art/cqc/proc/Slam(mob/living/attacker, mob/living/defender)
 	if(defender.body_position != STANDING_UP)
 		return FALSE
+	if(!cqc_attack_hits(attacker, defender, /datum/storyteller_roll/attack/cqc))	// CORVAX EDIT
+		cqc_whiff(attacker, defender, "бросок")
+		return TRUE
 
 	attacker.do_attack_animation(defender)
 	defender.visible_message(
@@ -115,7 +146,8 @@
 	)
 	to_chat(attacker, span_danger("Вы швыряете [defender.declent_ru(ACCUSATIVE)] на землю!"))
 	playsound(attacker, 'sound/items/weapons/slam.ogg', 50, TRUE, -1)
-	defender.apply_damage(10, BRUTE)
+	var/damage = cqc_roll_damage(attacker, defender, 10)	// CORVAX EDIT
+	defender.apply_damage(damage, BRUTE)
 	defender.Paralyze(12 SECONDS)
 	log_combat(attacker, defender, "slammed (CQC)")
 	return TRUE
@@ -123,6 +155,9 @@
 /datum/martial_art/cqc/proc/Kick(mob/living/attacker, mob/living/defender)
 	if(IS_UNCONSCIOUS_OR_CRIT(defender))
 		return FALSE
+	if(!cqc_attack_hits(attacker, defender, /datum/storyteller_roll/attack/cqc/kick))	// CORVAX EDIT
+		cqc_whiff(attacker, defender, "пинок")
+		return TRUE
 
 	attacker.do_attack_animation(defender)
 	if(defender.body_position == LYING_DOWN && !IS_UNCONSCIOUS(defender) && defender.get_stamina_loss() >= 100)
@@ -154,7 +189,8 @@
 		playsound(attacker, 'sound/items/weapons/cqchit1.ogg', 50, TRUE, -1)
 		var/atom/throw_target = get_edge_target_turf(defender, attacker.dir)
 		defender.throw_at(throw_target, 1, 14, attacker)
-		defender.apply_damage(10, attacker.get_attack_type())
+		var/damage = cqc_roll_damage(attacker, defender, 10)
+		defender.apply_damage(damage, attacker.get_attack_type())
 		if(defender.body_position == LYING_DOWN && !IS_UNCONSCIOUS(defender))
 			defender.adjust_stamina_loss(45)
 		log_combat(attacker, defender, "kicked (CQC)")
@@ -162,6 +198,10 @@
 	return TRUE
 
 /datum/martial_art/cqc/proc/Pressure(mob/living/attacker, mob/living/defender)
+	if(!cqc_attack_hits(attacker, defender, /datum/storyteller_roll/attack/cqc))	// CORVAX EDIT
+		cqc_whiff(attacker, defender, "давление")
+		return TRUE
+
 	attacker.do_attack_animation(defender)
 	log_combat(attacker, defender, "pressured (CQC)")
 	defender.visible_message(
@@ -181,6 +221,9 @@
 		return FALSE
 	if(IS_UNCONSCIOUS_OR_CRIT(defender))
 		return FALSE
+	if(!cqc_attack_hits(attacker, defender, /datum/storyteller_roll/attack/cqc/restrain))	// CORVAX EDIT
+		cqc_whiff(attacker, defender, "захват")
+		return TRUE
 
 	log_combat(attacker, defender, "restrained (CQC)")
 	defender.visible_message(
@@ -200,6 +243,9 @@
 /datum/martial_art/cqc/proc/Consecutive(mob/living/attacker, mob/living/defender)
 	if(IS_UNCONSCIOUS_OR_CRIT(defender))
 		return FALSE
+	if(!cqc_attack_hits(attacker, defender, /datum/storyteller_roll/attack/cqc/consecutive))	// CORVAX EDIT
+		cqc_whiff(attacker, defender, "последовательный CQC")
+		return TRUE
 
 	attacker.do_attack_animation(defender)
 	log_combat(attacker, defender, "consecutive CQC'd (CQC)")
@@ -216,7 +262,8 @@
 	if(held_item && defender.temporarilyRemoveItemFromInventory(held_item))
 		attacker.put_in_hands(held_item)
 	defender.adjust_stamina_loss(50)
-	defender.apply_damage(25, attacker.get_attack_type())
+	var/damage = cqc_roll_damage(attacker, defender, 25, /datum/storyteller_roll/damage/cqc/consecutive)	// CORVAX EDIT
+	defender.apply_damage(damage, attacker.get_attack_type())
 	return TRUE
 
 /datum/martial_art/cqc/grab_act(mob/living/attacker, mob/living/defender)
@@ -284,7 +331,8 @@
 		to_chat(attacker, span_danger("Вы делаете подсечку [defender.declent_ru(DATIVE)]!"))
 		playsound(attacker, 'sound/effects/hit_kick.ogg', 50, TRUE, -1)
 		attacker.do_attack_animation(defender)
-		defender.apply_damage(10, BRUTE)
+		var/damage = cqc_roll_damage(attacker, defender, 10)
+		defender.apply_damage(damage, BRUTE)
 		defender.Knockdown(5 SECONDS)
 		log_combat(attacker, defender, "sweeped (CQC)")
 		reset_streak()
@@ -293,13 +341,19 @@
 	add_to_streak("H", defender)
 	if(check_streak(attacker, defender))
 		return MARTIAL_ATTACK_SUCCESS
+
+	if(!cqc_attack_hits(attacker, defender, /datum/storyteller_roll/attack/cqc))
+		cqc_whiff(attacker, defender, "удар")
+		return MARTIAL_ATTACK_SUCCESS
+
 	attacker.do_attack_animation(defender)
 	var/picked_hit_type = pick("CQC", "Большой Босс")
-	var/bonus_damage = 13
+	var/bonus_force = 13	// CORVAX EDIT
 	if(defender.body_position == LYING_DOWN)
-		bonus_damage += 5
+		bonus_force += 5	// CORVAX EDIT
 		picked_hit_type = pick("пинать", "топтать")
-	defender.apply_damage(bonus_damage, BRUTE)
+	var/damage = cqc_roll_damage(attacker, defender, bonus_force)	// CORVAX EDIT
+	defender.apply_damage(damage, BRUTE)
 
 	playsound(defender, (picked_hit_type == "пинать" || picked_hit_type == "топтать") ? 'sound/items/weapons/cqchit2.ogg' : 'sound/items/weapons/cqchit1.ogg', 50, TRUE, -1)
 	switch(picked_hit_type)
@@ -359,8 +413,9 @@
 			attacker.setGrabState(GRAB_NECK)
 		return MARTIAL_ATTACK_SUCCESS
 
-	attacker.do_attack_animation(defender, ATTACK_EFFECT_DISARM)
-	if(prob(65) && (!IS_UNCONSCIOUS_OR_CRIT(defender) || !defender.IsParalyzed() || !restraining_mob?.resolve()))
+	var/can_disarm_target = (!IS_UNCONSCIOUS_OR_CRIT(defender) || !defender.IsParalyzed() || !restraining_mob?.resolve())	// CORVAX EDIT
+	if(cqc_attack_hits(attacker, defender, /datum/storyteller_roll/attack/cqc/disarm) && can_disarm_target)
+		attacker.do_attack_animation(defender, ATTACK_EFFECT_DISARM)
 		var/obj/item/disarmed_item = defender.get_active_held_item()
 		if(disarmed_item && defender.temporarilyRemoveItemFromInventory(disarmed_item))
 			defender.dropItemToGround(disarmed_item)
@@ -381,10 +436,12 @@
 		to_chat(attacker, span_danger("Вы бьёте в челюсть [defender.declent_ru(ACCUSATIVE)],[disarmed_item ? " выбивая из [defender.ru_p_them()] рук [disarmed_item.declent_ru(ACCUSATIVE)] и" : ""] оставляя [defender.ru_p_them()] дезориентированным!"))
 		playsound(defender, 'sound/items/weapons/cqchit1.ogg', 50, TRUE, -1)
 		defender.set_jitter_if_lower(4 SECONDS)
-		defender.apply_damage(5, attacker.get_attack_type())
+		var/damage = cqc_roll_damage(attacker, defender, 5)	// CORVAX EDIT. ORIGINAL: defender.apply_damage(5, attacker.get_attack_type())
+		defender.apply_damage(damage, attacker.get_attack_type())
 		log_combat(attacker, defender, "disarmed (CQC)", addition = disarmed_item ? "(disarmed of [disarmed_item])" : null)
 		return MARTIAL_ATTACK_SUCCESS
 
+	attacker.do_attack_animation(defender, ATTACK_EFFECT_DISARM)	// CORVAX EDIT ADD
 	defender.visible_message(
 		span_danger("У [attacker.declent_ru(NOMINATIVE)] не выходит разоружить [defender.declent_ru(ACCUSATIVE)]!"), \
 		span_userdanger("[capitalize(attacker.declent_ru(DATIVE))] почти удалось вас разоружить!"),

@@ -252,28 +252,6 @@
 #undef NUMBERS_DETECTED
 #undef LETTERS_DETECTED
 
-
-/// Much more permissive version of reject_bad_name().
-/// Returns a trimmed string or null if the name is invalid.
-/// Allows most characters except for IC chat prohibited words.
-/proc/permissive_sanitize_name(value)
-	if(!istext(value)) // Not a string
-		return
-
-	var/name_length = length(value)
-	if(name_length < 3) // Too short
-		return
-
-	if(name_length > 3 * MAX_NAME_LEN) // Bad input
-		return
-
-	var/trimmed = trim(value, MAX_NAME_LEN)
-	if(!filter_name_ic(trimmed)) // Contains IC chat prohibited words
-		return
-
-	return trim(trimmed)
-
-
 /// Helper proc to check if a name is valid for the IC filter
 /proc/filter_name_ic(name)
 	for(var/bad_name in list("space", "floor", "wall", "r-wall", "monkey", "unknown", "inactive ai")) //prevents these common metagamey names
@@ -372,11 +350,11 @@
 
 /// Returns a string with the first word of the string capitalized.
 /proc/capitalize(input)
-	return replacetext(input, regex(@"[^A-z]*?([A-z]*)"), /proc/capitalize_word)
+	return replacetext(input, regex(@"[^A-Za-zА-Яа-яЁё]*?([A-Za-zА-Яа-яЁё]*)"), /proc/capitalize_word) // CORVAX EDIT CHANGE - Cyrillic. ORIGINAL: return replacetext(input, regex(@"[^A-z]*?([A-z]*)"), /proc/capitalize_word)
 
 /// Returns a string with the first letter of each word capitialized
 /proc/full_capitalize(input)
-	return replacetext(input, regex(@"[^A-z]*?([A-z]*)", "g"), /proc/capitalize_word)
+	return replacetext(input, regex(@"[^A-Za-zА-Яа-яЁё]*?([A-Za-zА-Яа-яЁё]*)", "g"), /proc/capitalize_word) // CORVAX EDIT CHANGE - Cyrillic. ORIGINAL: return replacetext(input, regex(@"[^A-z]*?([A-z]*)", "g"), /proc/capitalize_word)
 
 /// Capitalizes the first symbol in a passed string. Unsafe when used with BYOND string macros, use capitalize() instead!
 /proc/capitalize_word(t)

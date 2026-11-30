@@ -419,6 +419,7 @@
 	desc = "Лучшая нуарная одежда для ночи. Немного защищает."
 	icon_state = "trench1"
 	armor_type = /datum/armor/vampire_jacket
+	body_parts_covered = CHEST|GROIN|LEGS|ARMS	// CORVAX EDIT
 
 /obj/item/clothing/suit/vampire/trench/alt
 	name = "brown trenchcoat"
@@ -539,6 +540,7 @@
 	armor_type = /datum/armor/highly_protective_vest
 	slowdown = 0.3
 	masquerade_violating = TRUE
+	body_parts_covered = CHEST|GROIN|LEGS|ARMS	// CORVAX EDIT
 
 /obj/item/clothing/suit/vampire/eod
 	name = "EOD suit"
@@ -573,8 +575,8 @@
 	)
 
 /datum/armor/eod_suit
-	melee = 90
-	bullet = 90
+	melee = 80	// CORVAX EDIT
+	bullet = 80	// CORVAX EDIT
 	laser = 50
 	energy = 50
 	bomb = 100

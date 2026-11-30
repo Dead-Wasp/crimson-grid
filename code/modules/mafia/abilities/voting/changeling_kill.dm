@@ -52,7 +52,7 @@
 	if (host_role.mafia_game_controller.phase != MAFIA_PHASE_NIGHT)
 		return FALSE
 
-	var/message = span_changeling("<b>\[CHANGELING CHAT\] [source]</b>: [html_decode(speech_args[SPEECH_MESSAGE])]")
+	var/message = span_changeling("<b>\[CHANGELING CHAT\] [source]</b>: [speech_args[SPEECH_MESSAGE]]") // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: var/message = span_changeling("<b>\[CHANGELING CHAT\] [source]</b>: [html_decode(speech_args[SPEECH_MESSAGE])]")
 	host_role.mafia_game_controller.send_message(message, MAFIA_TEAM_MAFIA)
 	speech_args[SPEECH_MESSAGE] = ""
 	return TRUE

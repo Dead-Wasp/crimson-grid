@@ -37,6 +37,7 @@
 	anchored = TRUE
 	density = TRUE
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF | FREEZE_PROOF
+	interaction_flags_atom = INTERACT_ATOM_ATTACK_HAND | INTERACT_ATOM_UI_INTERACT | INTERACT_ATOM_MOUSEDROP_IGNORE_ADJACENT // CORVAX EDIT ADD - drill reach
 	layer = GASFIRE_LAYER
 	max_integrity = 3000
 	var/item_drill = /obj/item/darkpack/drill
@@ -95,7 +96,7 @@
 			to_chat(user, span_warning("Дверь уже вскрыта!"))
 			return
 
-		if(ISDIAGONALDIR(get_dir(src, over_object)))
+		if(get_dist(src, over_object) != 1 || ISDIAGONALDIR(get_dir(src, over_object))) // CORVAX EDIT CHANGE - drill reach. ORIGINAL: if(ISDIAGONALDIR(get_dir(src, over_object)))
 			to_chat(user, span_warning("Бур должен стоять вплотную к двери, а не по диагонали!"))
 			return
 

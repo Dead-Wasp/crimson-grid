@@ -45,7 +45,7 @@ export const ScreenViewingChannel = (props: {
                 <Box color="maroon">
                   Автор: {message.author} - [{message.time_stamp}]
                 </Box>
-                <Box dangerouslySetInnerHTML={{ __html: message.body }} />
+                <Box>{message.body}</Box>
                 {message.caption ? (
                   <Box>
                     Вложенное изображение не отображается, подпись:{' '}

@@ -231,7 +231,7 @@
 			word = html_decode(word)
 
 			if(GLOB.most_common_words_alphabetical[LOWER_TEXT(word)])
-				new_message += word + suffix
+				new_message += html_encode(word) + suffix // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: new_message += word + suffix
 			else
 				if(prob(30) && message_split.len > 2)
 					new_message += pick("uh","erm")
@@ -240,7 +240,7 @@
 					var/list/charlist = text2charlist(word)
 					charlist.len = round(charlist.len * 0.5, 1)
 					shuffle_inplace(charlist)
-					new_message += jointext(charlist, "") + suffix
+					new_message += html_encode(jointext(charlist, "")) + suffix // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: new_message += jointext(charlist, "") + suffix
 
 		message = jointext(new_message, " ")
 

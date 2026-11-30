@@ -77,7 +77,7 @@
 	if(istype(tool, /obj/item/stack))
 		var/obj/item/stack/stack_item = tool
 		stack_multiplier = stack_item.amount
-	var/sale_price = round(selling_comp.cost * stack_multiplier * drug_price * (success_count > 0 ? success_count : NPC_DRUG_SALE_BOTCH_PENALTY))
+	var/sale_price = round(selling_comp.cost * stack_multiplier * drug_price * sale_multiplier(success_count)) // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: var/sale_price = round(selling_comp.cost * stack_multiplier * drug_price * (success_count > 0 ? success_count : NPC_DRUG_SALE_BOTCH_PENALTY))
 
 	log_game("[key_name(user)] sold [tool] to [src] for $[sale_price]")
 	qdel(tool)
@@ -108,15 +108,15 @@
 	if(examiner.st_get_stat(STAT_STREETWISE) <= 3)
 		return
 	if(istype(src, /mob/living/carbon/human/npc/police))
-		. += span_warning("[p_They()] [p_are()] an officer of the SFPD. Committing a crime in [p_their()] view is a bad idea.")
+		. += span_warning("Это полицейский. Не стоит нарушать закон у полиции на глазах.") // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: . += span_warning("[p_They()] [p_are()] an officer of the SFPD. Committing a crime in [p_their()] view is a bad idea.")
 	else if(istype(src, /mob/living/carbon/human/npc/bandit))
-		. += span_warning("[p_They()] [p_have()] several gang tattoos. It may be a bad idea to provoke [p_them()].")
+		. += span_warning("На теле видны бандитские татуировки. Лучше не нарываться.") // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: . += span_warning("[p_They()] [p_have()] several gang tattoos. It may be a bad idea to provoke [p_them()].")
 	else if(istype(src, /mob/living/carbon/human/npc/hobo))
-		. += span_notice("[p_They()] look[p_s()] like [p_theyre()] down on [p_their()] luck and [p_do()]n't have much money to spare.")
+		. += span_notice("Похоже, дела идут плохо, лишних денег тут нет.") // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: . += span_notice("[p_They()] look[p_s()] like [p_theyre()] down on [p_their()] luck and [p_do()]n't have much money to spare.")
 	else if(drug_price >= 2)
-		. += span_notice("[p_They()] look[p_s()] well dressed, [p_theyre()] probably carrying a lot of money.")
+		. += span_notice("Дорогая одежда. Похоже, деньги водятся.") // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: . += span_notice("[p_They()] look[p_s()] well dressed, [p_theyre()] probably carrying a lot of money.")
 	else if(drug_price > 0)
-		. += span_notice("[p_They()] look[p_s()] about as average as they come.")
+		. += span_notice("Самый обычный прохожий.") // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: . += span_notice("[p_They()] look[p_s()] about as average as they come.")
 
 #undef NPC_DRUG_SALE_BOTCH_PENALTY
 #undef NPC_DRUG_LINE_COOLDOWN

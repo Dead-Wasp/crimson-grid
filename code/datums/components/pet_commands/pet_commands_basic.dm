@@ -8,7 +8,7 @@
 	command_name = "Stay"
 	command_desc = "Command your pet to stay idle in this location."
 	radial_icon_state = "halt"
-	speech_commands = list("sit", "stay", "stop", "сидеть", "лежать", "место", "фу", "стоп", "стой", "стоять")
+	speech_commands = list("сидеть", "лежать", "место", "фу", "стоп", "стой", "стоять")
 	command_feedback = "sits"
 
 /datum/pet_command/idle/execute_action(datum/ai_controller/controller)
@@ -25,7 +25,7 @@
 	command_name = "Loose"
 	command_desc = "Allow your pet to resume its natural behaviours."
 	radial_icon_state = "free"
-	speech_commands = list("free", "loose", "гулять", "вон", "свобод", "брысь")
+	speech_commands = list("гулять", "вон", "свобод", "брысь")
 	command_feedback = "relaxes"
 
 /datum/pet_command/free/execute_action(datum/ai_controller/controller)
@@ -43,7 +43,7 @@
 	command_name = "Follow"
 	command_desc = "Command your pet to accompany you."
 	radial_icon_state = "follow"
-	speech_commands = list("heel", "follow", "за мной", "след", "охран", "к ноге", "ко мне")
+	speech_commands = list("следуй", "за мной", "след", "охран", "к ноге", "ко мне")
 	callout_type = /datum/callout_option/move
 	///should we activate immediately if we're doing nothing else and gain a friend?
 	var/activate_on_befriend = FALSE
@@ -147,7 +147,7 @@
 	radial_icon_state = "attack"
 	requires_pointing = TRUE
 	callout_type = /datum/callout_option/attack
-	speech_commands = list("attack", "sic", "kill", "апорт", "фас", "бить", "атак")
+	speech_commands = list("апорт", "фас", "бить", "атакуй")
 	command_feedback = "growl"
 	pointed_reaction = "and growls"
 	/// Balloon alert to display if providing an invalid target

@@ -8,6 +8,7 @@
 
 	// dont attack random atoms like sand
 	if(!isliving(potential_target))
+		restore_owner_command(parent)	// CORVAX EDIT
 		return FALSE
 
 	var/mob/living/living_target = potential_target
@@ -20,15 +21,18 @@
 	var/list/friends = parent.ai_controller.blackboard[BB_FRIENDS_LIST]
 	if(friends && (living_target in friends))
 		to_chat(friend, span_warning("[capitalize(parent.declent_ru(NOMINATIVE))] отказывается нападать на [living_target.declent_ru(ACCUSATIVE)]!"))
+		restore_owner_command(parent)	// CORVAX EDIT
 		return FALSE
 
 	// don't attack the summoner
 	if(living_target == friend)
 		to_chat(friend, span_warning("[capitalize(parent.declent_ru(NOMINATIVE))] отказывается нападать на вас!"))
+		restore_owner_command(parent)	// CORVAX EDIT
 		return FALSE
 
 	// don't attack dead things
 	if(living_target.stat == DEAD)
+		restore_owner_command(parent)	// CORVAX EDIT
 		return FALSE
 
 	// add to enemies list for persistent targeting
@@ -92,20 +96,7 @@
 		else
 			// no more enemies, clear and return to previous behavior
 			parent.ai_controller.clear_blackboard_key(BB_CURRENT_PET_TARGET)
-
-			var/list/friends = parent.ai_controller.blackboard[BB_FRIENDS_LIST]
-			if(friends && length(friends))
-				var/mob/living/carbon/human/owner = friends[1]
-				if(ishuman(owner))
-					var/datum/action/beastmaster_command/toggle_follow/toggle = locate() in owner.actions
-					var/datum/component/obeys_commands/obeys = owner.minion_command_components[parent]
-					if(toggle && obeys)
-						if(toggle.is_following)
-							var/datum/pet_command/follow/follow_cmd = obeys.available_commands["Follow"]
-							follow_cmd?.set_command_active(parent, owner)
-						else
-							var/datum/pet_command/idle/stay_cmd = obeys.available_commands["Stay"]
-							stay_cmd?.set_command_active(parent, owner)
+			restore_owner_command(parent)	// CORVAX EDIT
 
 /datum/pet_command/free/beastmaster
 
@@ -130,7 +121,7 @@
 	command_desc = "Прикажите питомцу подружиться с тем, на кого вы укажете щелчком."
 	radial_icon = 'modular_darkpack/modules/beastmaster/icons/radial_beastmaster.dmi'
 	radial_icon_state = "friend"
-	speech_commands = list("befriend", "friend", "подруж", "это друг", "не трогай")
+	speech_commands = list("подружись", "это друг", "не трогай")
 	command_feedback = "виляет хвостом"
 
 /datum/pet_command/befriend_target/set_command_active(mob/living/parent, mob/living/commander, radial_command = FALSE)

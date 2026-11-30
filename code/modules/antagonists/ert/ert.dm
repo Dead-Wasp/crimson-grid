@@ -36,6 +36,7 @@
 	if(equip_ert)
 		equipERT()
 	. = ..()
+	grant_combat_kit()	// CORVAX EDIT ADD
 
 /datum/antagonist/ert/get_team()
 	return ert_team
