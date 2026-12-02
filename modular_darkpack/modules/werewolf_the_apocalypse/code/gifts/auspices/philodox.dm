@@ -45,7 +45,7 @@
 	roll_output_type = ROLL_FLAG_ROLLER
 
 /datum/action/cooldown/power/gift/scent_of_the_true_form
-	name = "Запах Истинной формы"
+	name = "Запах истинной формы"
 	desc = "Этот Дар позволяет гару распознать истинную природу того, кто перед ним."
 	button_icon_state = "scent_of_the_true_form"
 	click_to_activate = TRUE
@@ -97,7 +97,7 @@
 
 	var/mob/living/victim = target
 	var/mob/living/caster = owner
-	var/datum/splat/werewolf/target_splat = !HAS_TRAIT(victim, TRAIT_UNSCENTED) && get_werewolf_splat(victim) // CRIMSON EDIT CHANGE - Original: var/datum/splat/werewolf/target_splat = get_werewolf_splat(victim) && !HAS_TRAIT(victim, TRAIT_UNSCENTED)
+	var/datum/splat/werewolf/target_splat = get_werewolf_splat(victim)
 
 	if(istype(target_splat))
 		var/secondary_descriptor = "[pick(wyld_descriptors)]"
@@ -123,7 +123,7 @@
 			if(2 to 3)
 				if(get_kindred_splat(victim))
 					to_chat(owner, span_purple("От [victim.declent_ru(GENITIVE)] пахнет [HAS_TRAIT(victim, TRAIT_HIDDEN_WYRMTAINT) ? pick(wyld_descriptors) : pick(wyrm_descriptors)]")) // CRIMSON EDIT CHANGE - ORIGINAL: to_chat(owner, span_purple("[victim] smells of [pick(wyrm_descriptors)]"))
-				if(get_shifter_splat(victim) && !get_garou_splat(victim) && !HAS_TRAIT(victim, TRAIT_UNSCENTED))
+				if(get_shifter_splat(victim) && !get_garou_splat(victim))
 					to_chat(owner, span_purple("Пахнет родной кровью, но это не гару."))
 //				if(ishungrydead(victim))
 //					to_chat(owner, span_purple("[victim] smells of [pick(wyrm_descriptors)]"))
@@ -140,7 +140,7 @@
 					to_chat(owner, span_purple("От [victim.declent_ru(GENITIVE)] пахнет [HAS_TRAIT(victim, TRAIT_HIDDEN_WYRMTAINT) ? pick(wyld_descriptors) : pick(wyrm_descriptors)]")) // CRIMSON EDIT CHANGE - ORIGINAL: to_chat(owner, span_purple("[victim] smells of [pick(wyrm_descriptors)]"))
 				if(get_ghoul_splat(victim))
 					to_chat(owner, span_purple("От [victim.declent_ru(GENITIVE)] пахнет [pick(wyrm_descriptors)]"))
-				if(get_shifter_splat(victim) && !get_garou_splat(victim) && !HAS_TRAIT(victim, TRAIT_UNSCENTED))
+				if(get_shifter_splat(victim) && !get_garou_splat(victim))
 					to_chat(owner, span_purple("Пахнет родной кровью, но это не гару."))
 //				if(isfomor(victim))
 //					to_chat(owner, span_purple("[victim] smells of [pick(wyrm_descriptors)]"))

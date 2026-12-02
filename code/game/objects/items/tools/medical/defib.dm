@@ -636,8 +636,6 @@
 					// DARKPACK EDIT START
 					if (DEFIB_FAIL_STAKED)
 						fail_reason = "В сердце пациента инородный предмет. Извлеките его и повторите попытку."
-					if (DEFIB_FAIL_DECOMPOSED)
-						fail_reason = "Тело пациента разлагается. Дальнейшие попытки тщетны."
 					// DARKPACK EDIT END
 					if (DEFIB_FAIL_GOLEM)
 						fail_reason = "Пациент состоит из неорганических материалов. Дальнейшие попытки бессмысленны, но возможна ручная реконструкция."

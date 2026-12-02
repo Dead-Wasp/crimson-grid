@@ -247,7 +247,8 @@
 			ert_operative = new /mob/living/carbon/human(spawnloc)
 			chosen_candidate.client.prefs.safe_transfer_prefs_to(ert_operative, is_antag = TRUE)
 		// DARKPACK EDIT ADD START - Forces ERT Splats
-		ertemplate.apply_forced_splat(ert_operative)
+		if(ertemplate.forced_splat)
+			ert_operative.apply_ert_splat(ertemplate.forced_splat)
 		// DARKPACK EDIT ADD END - Forces ERT Splats
 		ert_operative.PossessByPlayer(chosen_candidate.key)
 

@@ -21,7 +21,7 @@
 		new /datum/data/vending_product("Пистолетный магазин 9 мм, 18 патронов", /obj/item/ammo_box/magazine/semi9mm, 100),
 		new /datum/data/vending_product("Магазин для Colt M1911", /obj/item/ammo_box/magazine/darkpack45acp, 50),
 		new /datum/data/vending_product("Нож", /obj/item/knife/vamp, 100),
-		new /datum/data/vending_product("Бейсбольная бита", /obj/item/melee/baseball_bat/vamp),
+		new /datum/data/vending_product("Бейсбольная бита", /obj/item/melee/baseball_bat/vamp, 200),
 		new /datum/data/vending_product("Настоящая катана", /obj/item/katana/vamp, 1500),
 		new /datum/data/vending_product("Мачете", /obj/item/claymore/machete, 500),
 		new /datum/data/vending_product("Электрошокер", /obj/item/melee/baton/security/handtaser, 250),

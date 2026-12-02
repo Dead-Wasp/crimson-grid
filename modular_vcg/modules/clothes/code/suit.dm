@@ -106,20 +106,3 @@
 	melee = 70
 	bullet = 70
 CORVAX EDIT END */
-
-// NPS Ranger gear. Uses FBI vest sprites for closer match to Ranger vests and to visually distinguish them from police. FBI markings are on the icon not visible on the sprite. Potentially placeholder.
-
-/obj/item/clothing/suit/vampire/vest/police/ranger
-	name = "NPS Ranger duty vest"
-	icon_state = "fbivest"
-	desc = "Лёгкий пуленепробиваемый бронежилет с маркировкой рейнджеров NPS, рассчитанный на активную службу."
-
-/obj/item/clothing/suit/vampire/vest/police/sergeant/ranger
-	name = "NPS Lead Ranger duty vest"
-	icon_state = "fbivest"
-	desc = "Лёгкий пуленепробиваемый бронежилет с маркировкой рейнджеров NPS, рассчитанный на активную службу. На нём знаки различия старшего рейнджера."
-
-/obj/item/clothing/suit/vampire/vest/police/captain/ranger
-	name = "NPS Chief Ranger duty vest"
-	icon_state = "fbivest"
-	desc = "Композитный пуленепробиваемый бронежилет с маркировкой рейнджеров NPS, обеспечивающий улучшенную защиту. На нём знаки различия главного рейнджера."
