@@ -36,7 +36,7 @@
 	var/chosen_bet_type = "0"
 	var/last_anti_spam = 0
 	var/anti_spam_cooldown = 20
-	var/obj/item/card/id/my_card
+	var/obj/item/card/credit/my_card // CORVAX EDIT CHANGE - ROULETTE_CARDS. ORIGINAL: var/obj/item/card/id/my_card
 	var/playing = FALSE
 	var/locked = FALSE
 	var/drop_dir = SOUTH
@@ -89,7 +89,7 @@
 
 	if(ishuman(user))
 		var/mob/living/carbon/human/human_user = user
-		var/obj/item/card/id/id_card = human_user.get_idcard(TRUE)
+		var/obj/item/card/credit/id_card = human_user.get_creditcard(TRUE) // CORVAX EDIT CHANGE - ROULETTE_CARDS. ORIGINAL: var/obj/item/card/id/id_card = human_user.get_idcard(TRUE)
 		data["AccountBalance"] = id_card?.registered_account?.account_balance || 0
 		data["CanUnbolt"] = (id_card == my_card)
 	else
@@ -105,6 +105,11 @@
 
 	switch(action)
 		if("anchor")
+			// CORVAX EDIT ADD START - ROULETTE_CARDS
+			var/mob/living/user = ui.user
+			if(!istype(user) || !my_card || user.get_creditcard(TRUE) != my_card)
+				return FALSE
+			// CORVAX EDIT ADD END
 			set_anchored(!anchored)
 			. = TRUE
 		if("ChangeBetAmount")
@@ -122,10 +127,10 @@
 		return ITEM_INTERACT_SUCCESS
 	if(playing)
 		return NONE
-	var/obj/item/card/id/player_card = tool.GetID()
+	var/obj/item/card/credit/player_card = tool.GetCreditCard() // CORVAX EDIT CHANGE - ROULETTE_CARDS. ORIGINAL: var/obj/item/card/id/player_card = tool.GetID()
 	if(!player_card)
 		return NONE
-	if(isidcard(tool))
+	if(is_creditcard(tool)) // CORVAX EDIT CHANGE - ROULETTE_CARDS. ORIGINAL: if(isidcard(tool))
 		playsound(src, 'sound/machines/card_slide.ogg', 50, TRUE)
 	else
 		playsound(src, 'sound/machines/terminal/terminal_success.ogg', 50, TRUE)
@@ -140,11 +145,15 @@
 		return ITEM_INTERACT_BLOCKING
 
 	if(!my_card)
+		// CORVAX EDIT ADD START - ROULETTE_CARDS
+		if(!player_card.registered_account.check_pin(user, ROULETTE_JACKPOT_AMOUNT, player_card) || my_card || QDELETED(player_card))
+			return ITEM_INTERACT_BLOCKING
+		// CORVAX EDIT ADD END
 		var/msg = tgui_input_text(user, "Как назвать вашу рулетку?", "Настройка рулетки", "Roulette Machine", max_length = MAX_NAME_LEN)
-		if(!msg)
+		if(!msg || my_card) // CORVAX EDIT CHANGE - ROULETTE_CARDS. ORIGINAL: if(!msg)
 			return ITEM_INTERACT_BLOCKING
 		name = msg
-		desc = "Владелец: [player_card.registered_account.account_holder]. Выигрыши выплачиваются прямо с этого счёта."
+		desc = "Выигрыши выплачиваются со счёта владельца." // CORVAX EDIT CHANGE - ROULETTE_CARDS. ORIGINAL: desc = "Владелец: [player_card.registered_account.account_holder]. Выигрыши выплачиваются прямо с этого счёта."
 		my_card = player_card
 		RegisterSignal(my_card, COMSIG_QDELETING, PROC_REF(on_my_card_deleted))
 		to_chat(user, span_notice("Вы привязываете рулетку к своему счёту."))
@@ -163,6 +172,14 @@
 
 	if(!chosen_bet_amount || isnull(chosen_bet_type))
 		return ITEM_INTERACT_BLOCKING
+
+	// CORVAX EDIT ADD START - ROULETTE_CARDS
+	var/bet_amount = chosen_bet_amount
+	if(!player_card.registered_account.check_pin(user, bet_amount, player_card))
+		return ITEM_INTERACT_BLOCKING
+	if(playing || locked || !on || QDELETED(player_card) || !user.Adjacent(src) || !my_card || bet_amount != chosen_bet_amount || player_card.registered_account.account_balance < bet_amount)
+		return ITEM_INTERACT_BLOCKING
+	// CORVAX EDIT ADD END
 
 	//double to nothing bets
 	var/list/doubles = list(
@@ -284,17 +301,16 @@
 
 	my_card.registered_account.adjust_money(-payout, "Roulette: Payout")
 
-	for(var/coin_type in coin_values) //Loop through all coins from most valuable to least valuable. Try to give as much of that coin (the iterable) as possible until you can't anymore, then move to the next.
-		var/value = coin_values[coin_type] //Change this to use initial value once we change to mat datum coins.
-		var/coin_count = round(remaining_payout / value)
-
-		if(!coin_count) //Cant make coins of this type, as we can't reach its value.
-			continue
-
-		remaining_payout -= value * coin_count
-		coins_to_dispense[coin_type] += coin_count
-
-	drop_coin() //Start recursively dropping coins
+	// CORVAX EDIT CHANGE START - ROULETTE_CARDS. ORIGINAL: split remaining_payout into poker chips in coins_to_dispense and called drop_coin()
+	var/turf/drop_loc = get_step(loc, drop_dir)
+	remaining_payout = round(remaining_payout)
+	while(remaining_payout > 0)
+		var/stack_amount = min(remaining_payout, /obj/item/stack/dollar::max_amount)
+		new /obj/item/stack/dollar(drop_loc, stack_amount)
+		remaining_payout -= stack_amount
+	playsound(drop_loc, pick(list('sound/machines/coindrop.ogg', 'sound/machines/coindrop2.ogg')), 40, TRUE)
+	addtimer(CALLBACK(jackpot_loop, TYPE_PROC_REF(/datum/looping_sound, stop)), 3 SECONDS)
+	// CORVAX EDIT CHANGE END
 
 ///Recursive function that runs until it runs out of coins to drop.
 /obj/machinery/roulette/proc/drop_coin()
@@ -379,7 +395,7 @@
 /obj/machinery/roulette/proc/check_owner_funds(payout)
 	if(my_card.registered_account.account_balance >= payout)
 		return TRUE //We got the betting amount
-	say("На счёте владельца ([my_card.registered_account.account_holder]) не хватит денег на возможный выигрыш. Попросите его пополнить счёт или уменьшите ставку!")
+	say("На счёте владельца не хватит денег на возможный выигрыш. Уменьшите ставку.") // CORVAX EDIT CHANGE - ROULETTE_CARDS. ORIGINAL: say("На счёте владельца ([my_card.registered_account.account_holder]) не хватит денег ... Попросите его пополнить счёт или уменьшите ставку!")
 	playsound(src, 'sound/machines/buzz/buzz-two.ogg', 30, TRUE)
 	return FALSE
 

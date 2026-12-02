@@ -81,7 +81,7 @@
 	var/successes
 	var/datum/storyteller_roll/putrefaction/putrefaction_roll
 
-/datum/storyteller_roll/putrefaction/putrefaction_roll
+/datum/storyteller_roll/putrefaction // CORVAX EDIT CHANGE - roll pool. ORIGINAL: /datum/storyteller_roll/putrefaction/putrefaction_roll
 	bumper_text = "гниение"
 	applicable_stats = list(STAT_DEXTERITY, STAT_MEDICINE)
 	numerical = TRUE
@@ -110,7 +110,7 @@
 
 /datum/discipline_power/thanatosis/putrefaction/activate(mob/living/target)
 	. = ..()
-	target.adjust_brute_loss(successes * 25)
+	target.adjust_brute_loss(successes * 12.5) // CORVAX EDIT CHANGE - halved now that the full pool is rolled. ORIGINAL: target.adjust_brute_loss(successes * 25)
 	target.apply_status_effect(STATUS_EFFECT_PUTREFACTION, owner)
 
 //ASHES TO ASHES

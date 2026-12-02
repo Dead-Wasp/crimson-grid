@@ -46,6 +46,8 @@
 		//Check if the mob is obscured, then continue to headshot
 		if(isobserver(user) || show_flavor_text_when_masked || !obscured)
 			headshot = holder_human.dna.features[EXAMINE_DNA_HEADSHOT]
+			if(!is_safe_image_url(headshot)) // CORVAX EDIT ADD - SAFE_IMAGE_URLS
+				headshot = ""
 			flavor_text = holder_human.dna.features[main_flavor_text_key]
 			flavor_text_nsfw = holder.dna.features[EXAMINE_DNA_NSFW_FLAVOR_TEXT]
 			ooc_notes = holder.dna.features[EXAMINE_DNA_OOC_NOTES]

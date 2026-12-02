@@ -6,9 +6,7 @@ export type ATMData = {
   entered_code: string | number | null;
   atm_balance: number;
 
-  // These exist only when a card is inserted:
+  // These exist only after the PIN was entered:
   account_balance: number;
   account_holder: string;
-  account_id: number;
-  bank_pin: string;
 };

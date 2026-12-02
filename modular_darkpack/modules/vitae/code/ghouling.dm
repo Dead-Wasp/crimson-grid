@@ -16,6 +16,8 @@
 	if(HAS_TRAIT(src, TRAIT_UNBONDABLE) || !owner || HAS_TRAIT(src, TRAIT_TRUE_FAITH))	// CORVAX EDIT
 		to_chat(src, span_phobia("Драгоценная витэ касается языка - наркотик, от которого не отвыкнуть. Но преданности тому, кто её дал, вы не чувствуете: вам нужна только она сама."))
 		return TRUE
+	if(!mind) // CORVAX EDIT ADD - VITAE_FEEDING_LOCK
+		return FALSE
 	var/mob/living/master = mind.enslaved_to?.resolve()
 	if(master != owner)
 		mind.enslave_mind_to_creator(owner)

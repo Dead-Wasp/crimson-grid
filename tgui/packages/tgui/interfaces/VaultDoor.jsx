@@ -54,8 +54,6 @@ export class VaultDoor extends Component {
   }
 
   render() {
-    const { data } = useBackend();
-    const { pincode } = data;
     const { inputCode, showFeedback, feedbackMessage, feedbackType } = this.state;
 
     const keypadStyle = {

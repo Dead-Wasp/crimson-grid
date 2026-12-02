@@ -26,6 +26,12 @@
 	var/lock_sound = 'modular_darkpack/modules/vaults/sounds/vault_door_lock.ogg'
 
 	var/is_locked = FALSE
+	// CORVAX EDIT ADD START - ATM_PIN
+	/// Wrong codes entered since the last lockout
+	var/failed_pin_attempts = 0
+	/// The keypad ignores codes while this runs
+	COOLDOWN_DECLARE(keypad_lockout)
+	// CORVAX EDIT ADD END
 
 /obj/structure/vaultdoor/pincode
 	name = "vault door"
@@ -120,10 +126,7 @@
 		ui = new(user, src, "VaultDoor", capitalize(declent_ru(NOMINATIVE)))
 		ui.open()
 
-/obj/structure/vaultdoor/ui_data(mob/user)
-	var/list/data = list()
-	data["pincode"] = pincode
-	return data
+// CORVAX EDIT REMOVAL - ATM_PIN. ORIGINAL: /obj/structure/vaultdoor/ui_data() sent pincode to the client
 
 /obj/structure/vaultdoor/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
@@ -131,12 +134,24 @@
 		return
 
 	if(action == "submit_pincode")
+		// CORVAX EDIT ADD START - ATM_PIN
+		if(!COOLDOWN_FINISHED(src, keypad_lockout))
+			to_chat(usr, span_warning("Замок не отвечает."))
+			return TRUE
+		// CORVAX EDIT ADD END
 		if(params["pincode"] == pincode)
 			to_chat(usr, span_notice("ДОСТУП РАЗРЕШЁН."))
 			is_locked = FALSE
+			failed_pin_attempts = 0 // CORVAX EDIT ADD - ATM_PIN
 			playsound(src, 'sound/machines/terminal/terminal_success.ogg', 50, TRUE)
 		else
 			to_chat(usr, span_warning("ДОСТУП ЗАПРЕЩЁН."))
 			playsound(src, 'sound/machines/terminal/terminal_error.ogg', 50, TRUE)
+			// CORVAX EDIT ADD START - ATM_PIN
+			failed_pin_attempts++
+			if(failed_pin_attempts >= 3)
+				failed_pin_attempts = 0
+				COOLDOWN_START(src, keypad_lockout, 30 SECONDS)
+			// CORVAX EDIT ADD END
 		. = TRUE
 

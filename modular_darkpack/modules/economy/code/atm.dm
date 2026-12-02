@@ -18,6 +18,12 @@
 	var/inserted_cash = 0
 	// Just because there is account selected does not nesicarrly indicate logged_in is true. (you still have to enter your pin)
 	var/datum/bank_account/logged_account
+	// CORVAX EDIT ADD START - ATM_PIN
+	/// Wrong PIN entries since the current card was read
+	var/failed_pin_attempts = 0
+	/// Wrong PIN entries after which the card is pushed back out
+	var/max_pin_attempts = 3
+	// CORVAX EDIT ADD END
 
 /obj/machinery/atm/Initialize(mapload)
 	. = ..()
@@ -40,6 +46,7 @@
 			to_chat(user, span_notice("В банкомат уже кто-то вошёл."))
 			return ITEM_INTERACT_BLOCKING
 		logged_account = card.registered_account
+		failed_pin_attempts = 0 // CORVAX EDIT ADD - ATM_PIN
 		to_chat(user, span_notice("Карта считана."))
 		return ITEM_INTERACT_SUCCESS
 	else if(iscash(tool))
@@ -63,16 +70,14 @@
 	data["logged_in"] = logged_in
 	data["card"] = logged_account ? TRUE : FALSE
 	data["inserted_cash"] = inserted_cash
-	if(logged_account)
+	// CORVAX EDIT CHANGE START - ATM_PIN. ORIGINAL: if(logged_account) sent balance, holder, account_id and bank_pin before login
+	if(logged_in)
 		data["account_balance"] = logged_account.account_balance
 		data["account_holder"] = logged_account.account_holder == "Unassigned" ? "Владелец не указан" : logged_account.account_holder
-		data["account_id"] = logged_account.account_id
-		data["bank_pin"] = logged_account.bank_pin
 	else
 		data["account_balance"] = null
 		data["account_holder"] = null
-		data["account_id"] = null
-		data["bank_pin"] = null
+	// CORVAX EDIT CHANGE END
 
 	return data
 
@@ -85,22 +90,45 @@
 		return FALSE
 	switch(action)
 		if("login")
+			// CORVAX EDIT CHANGE START - ATM_PIN. ORIGINAL: if(params["bank_pin"] == logged_account.bank_pin) logged_in = TRUE
+			if(logged_in)
+				return FALSE
 			if(params["bank_pin"] == logged_account.bank_pin)
 				logged_in = TRUE
+				failed_pin_attempts = 0
 				return TRUE
+			failed_pin_attempts++
+			if(failed_pin_attempts >= max_pin_attempts)
+				logged_account = null
+				failed_pin_attempts = 0
+				to_chat(usr, span_warning("Неверный ПИН-код. [capitalize(declent_ru(NOMINATIVE))] возвращает карту."))
 			else
-				return FALSE
+				to_chat(usr, span_warning("Неверный ПИН-код."))
+			return TRUE
+			// CORVAX EDIT CHANGE END
 		if("logout")
 			logged_in = FALSE
 			logged_account = null
 			return TRUE
+	// CORVAX EDIT ADD START - ATM_PIN
+	if(!logged_in)
+		to_chat(usr, span_notice("Сначала введите ПИН-код."))
+		return FALSE
+	// CORVAX EDIT ADD END
+	switch(action) // CORVAX EDIT ADD - ATM_PIN
 		if("withdraw")
 			var/amount = round(text2num(params["withdraw_amount"]))
 			dispense_cash(amount, usr)
 			return TRUE
 		if("change_pin")
 			var/new_pin = params["new_pin"]
+			// CORVAX EDIT ADD START - ATM_PIN
+			if(!istext(new_pin) || !findtext(new_pin, regex(@"^[0-9]{4}$")))
+				to_chat(usr, span_warning("ПИН-код должен состоять из четырёх цифр."))
+				return FALSE
+			// CORVAX EDIT ADD END
 			logged_account.bank_pin = new_pin
+			to_chat(usr, span_notice("ПИН-код изменён.")) // CORVAX EDIT ADD - ATM_PIN
 			return TRUE
 		if("deposit")
 			if(inserted_cash > 0)

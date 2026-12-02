@@ -88,7 +88,8 @@
 			data["character_age"] = target_prefs.read_preference(/datum/preference/numeric/age)
 			data["immortal_age"] = target_prefs.read_preference(/datum/preference/numeric/immortal_age)
 			data["flavor_text"] = target_prefs.read_preference(/datum/preference/text/flavor_text)
-			data["headshot"] = target_prefs.read_preference(/datum/preference/text/headshot)
+			var/headshot = target_prefs.read_preference(/datum/preference/text/headshot) // CORVAX EDIT CHANGE - SAFE_IMAGE_URLS. ORIGINAL: data["headshot"] = target_prefs.read_preference(/datum/preference/text/headshot)
+			data["headshot"] = is_safe_image_url(headshot) ? headshot : null // CORVAX EDIT ADD - SAFE_IMAGE_URLS
 
 			var/splat_path = target_prefs.read_preference(/datum/preference/choiced/splats)
 			if(ispath(splat_path, /datum/splat))
