@@ -412,6 +412,11 @@
 			if(!custom_background)
 				to_chat(user, span_danger("Чтобы поставить свои обои, нужна ссылка на изображение."))
 				return
+			// CORVAX EDIT ADD START - SAFE_IMAGE_URLS
+			if(!is_safe_image_url(custom_background))
+				to_chat(user, span_danger("Нужна прямая ссылка на картинку с одного из сайтов: Gyazo (i.gyazo.com), Catbox (catbox.moe), Imgbox (images2.imgbox.com), Postimages (i.postimg.cc), toyhou.se, file.garden, file.house."))
+				return
+			// CORVAX EDIT ADD END
 			phone_background = custom_background
 			log_phone("[key_name(user)] set a custom background image on [src]: [custom_background]")
 			return TRUE
@@ -535,7 +540,12 @@
 			return TRUE
 
 		if("set_background")
-			phone_background = params["background_url"]
+			// CORVAX EDIT CHANGE START - SAFE_IMAGE_URLS. ORIGINAL: phone_background = params["background_url"]
+			var/background_key = params["background_url"]
+			if(!istext(background_key) || !findtext(background_key, regex(@"^BG_[0-9]{1,2}$")))
+				return FALSE
+			phone_background = background_key
+			// CORVAX EDIT CHANGE END
 			return TRUE
 
 		if("mute")

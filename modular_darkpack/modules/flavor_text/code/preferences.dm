@@ -11,7 +11,7 @@
 	COOLDOWN_DECLARE(headshot_cooldown)
 	///Assoc list of ckeys and their links, used to cut down on chat spam
 	var/static/list/stored_links = list()
-	var/static/link_regex = regex("files.catbox.moe|images2.imgbox.com|i.gyazo.com|postimages.org|i.postimg.cc|toyhou.se|filegarden.com|file.garden|file.house") // CRIMSON EDIT - added more sites
+	// CORVAX EDIT REMOVAL - SAFE_IMAGE_URLS. ORIGINAL: var/static/link_regex = regex("files.catbox.moe|...|file.house")
 	var/static/list/valid_extensions = list("jpg", "png", "jpeg", "webp") // Regex works fine, if you know how it works // CRIMSON EDIT - added webp
 
 /datum/preference/text/headshot/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
@@ -37,8 +37,7 @@
 		to_chat(usr, span_warning("Изображение должно быть в одном из форматов: [english_list(valid_extensions)]"))
 		return
 
-	find_index = findtext(value, link_regex)
-	if(find_index != 9)
+	if(!is_safe_image_url(value)) // CORVAX EDIT CHANGE - SAFE_IMAGE_URLS. ORIGINAL: find_index = findtext(value, link_regex); if(find_index != 9)
 		to_chat(usr, span_warning("Изображение должно лежать на одном из этих сайтов: Gyazo (i.gyazo.com), Catbox (catbox.moe), Imgbox (images2.imgbox.com), Postimages (i.postimg.cc), toyhou.se, file.garden, file.house"))// CRIMSON EDIT - added more hosts
 		return
 

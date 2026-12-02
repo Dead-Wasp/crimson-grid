@@ -34,21 +34,7 @@
 	if(donator)
 		max_save_slots += CONFIG_GET(number/extra_save_slots_donator)
 
-/datum/preference/text/headshot/is_valid(value)
-	var/patreon_link = CONFIG_GET(string/patreon_link)
-	var/twitch_link = CONFIG_GET(string/twitch_link)
-	if(!usr?.client?.is_donator())
-		// split into multiple lines for easier reading
-		var/notice = "Портрет доступен только донатерам. Ссылка сохранится, но другие игроки увидят портрет, только если вы " + \
-			"[patreon_link ? "<a href='[patreon_link]'>": ""]поддерживаете нас на Patreon[patreon_link ? "</a>": ""] или " + \
-			"[twitch_link ? "<a href='[twitch_link]'>": ""]подписаны на Twitch[twitch_link ? "</a>": ""]."
-		to_chat(usr, span_boldnotice(notice))
-	. = ..()
-
-/datum/examine_panel/ui_data(mob/user)
-	. = ..()
-	if(.["headshot"] && !(holder?.client?.is_donator()))
-		.["headshot"] = null
+// CORVAX EDIT REMOVAL - headshots for everyone. ORIGINAL: /datum/preference/text/headshot/is_valid() donator notice, /datum/examine_panel/ui_data() headshot = null for non-donators
 
 /datum/preference/toggle/twitch_public
 	category = PREFERENCE_CATEGORY_GAME_PREFERENCES

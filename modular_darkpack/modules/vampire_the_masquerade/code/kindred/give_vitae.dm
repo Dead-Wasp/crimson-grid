@@ -40,13 +40,19 @@
 	if(choice == "Обучить Дисциплине")
 		return teach_discipline(target)
 
+	if(!claim_vitae_target(target, charge_duration)) // CORVAX EDIT ADD - VITAE_FEEDING_LOCK
+		return FALSE
 	StartCooldown()
 	unset_click_ability(owner, refund_cooldown = FALSE)
 	owner.visible_message(
 		span_danger("[capitalize(owner.declent_ru(NOMINATIVE))] начинает [ismob(target) ? "поить [target.declent_ru(ACCUSATIVE)] своей кровью" : "сцеживать кровь в [target.declent_ru(ACCUSATIVE)]"]!"),
 		span_info("Вы начинаете [ismob(target) ? "поить [target.declent_ru(ACCUSATIVE)] своей кровью" : "сцеживать кровь в [target.declent_ru(ACCUSATIVE)]"]."))
-	if(!do_after(owner, delay = charge_duration, target = target, cog_icon = 'modular_darkpack/modules/vampire_the_masquerade/icons/vitae.dmi', cog_iconstate = "vitae"))
+	// CORVAX EDIT CHANGE START - VITAE_FEEDING_LOCK. ORIGINAL: if(!do_after(owner, delay = charge_duration, ...)) return FALSE
+	var/fed = do_after(owner, delay = charge_duration, target = target, cog_icon = 'modular_darkpack/modules/vampire_the_masquerade/icons/vitae.dmi', cog_iconstate = "vitae")
+	release_vitae_target(target)
+	if(!fed)
 		return FALSE
+	// CORVAX EDIT CHANGE END
 
 	var/mob/living/carbon/vamp = owner
 	if(vamp.bloodpool <= 1)
@@ -104,13 +110,19 @@
 		owner.balloon_alert(owner,"слишком далеко!")
 		return FALSE
 
+	if(!claim_vitae_target(student, 1 MINUTES)) // CORVAX EDIT ADD - VITAE_FEEDING_LOCK
+		return FALSE
 	StartCooldown()
 	unset_click_ability(owner, refund_cooldown = FALSE)
 	owner.visible_message(
 		span_danger("[capitalize(owner.declent_ru(NOMINATIVE))] начинает поить [student.declent_ru(ACCUSATIVE)] своей кровью!"),
 		span_info("Вы начинаете поить [student.declent_ru(ACCUSATIVE)] своей кровью."))
-	if(!do_after(owner, delay = 1 MINUTES, target = student, cog_icon = 'modular_darkpack/modules/vampire_the_masquerade/icons/vitae.dmi', cog_iconstate = "vitae"))
+	// CORVAX EDIT CHANGE START - VITAE_FEEDING_LOCK. ORIGINAL: if(!do_after(owner, delay = 1 MINUTES, ...)) return FALSE
+	var/fed = do_after(owner, delay = 1 MINUTES, target = student, cog_icon = 'modular_darkpack/modules/vampire_the_masquerade/icons/vitae.dmi', cog_iconstate = "vitae")
+	release_vitae_target(student)
+	if(!fed)
 		return FALSE
+	// CORVAX EDIT CHANGE END
 
 	if(IS_UNCONSCIOUS_OR_CRIT(student))
 		return FALSE
