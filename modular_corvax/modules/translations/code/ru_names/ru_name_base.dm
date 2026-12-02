@@ -15,10 +15,7 @@ GLOBAL_LIST_EMPTY(ru_names)
 	. = list()
 	var/formatted_name = trimtext(format_text(name))
 	if(!length(GLOB.ru_names))
-		var/toml_path = "[PATH_TO_TRANSLATE_DATA]/ru_names.toml"
-		if(!fexists(file(toml_path)))
-			return .
-		GLOB.ru_names = rustg_read_toml_file("[PATH_TO_TRANSLATE_DATA]/ru_names.toml")
+		load_ru_names()
 	if(GLOB.ru_names[formatted_name])
 		var/base = override_base || "[prefix][name][suffix]"
 		var/nominative_form = GLOB.ru_names[formatted_name]["nominative"] || name
@@ -36,6 +33,22 @@ GLOBAL_LIST_EMPTY(ru_names)
 			"[prefix][instrumental_form][suffix]",
 			"[prefix][prepositional_form][suffix]",
 			gender = "[GLOB.ru_names[formatted_name]["gender"] || null]",)
+
+/// A broken file is read once and logged, retrying it on every lookup stalled world init past TGS's launch timeout
+/proc/load_ru_names()
+	var/static/load_failed = FALSE
+	if(load_failed)
+		return
+	var/toml_path = "[PATH_TO_TRANSLATE_DATA]/ru_names.toml"
+	if(!fexists(file(toml_path)))
+		return
+	try
+		GLOB.ru_names = rustg_read_toml_file(toml_path)
+	catch(var/exception/error)
+		load_failed = TRUE
+		stack_trace("ru_names.toml could not be read, objects keep their English names: [error]")
+	if(!islist(GLOB.ru_names))
+		GLOB.ru_names = list()
 
 /atom/New(mapload, ...)
 	. = ..()
