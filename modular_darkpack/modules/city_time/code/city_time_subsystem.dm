@@ -67,7 +67,7 @@ SUBSYSTEM_DEF(city_time)
 /// Full length of time it takes to transition the lights
 #define TRANSITION_TIME 2.5 MINUTES
 /// How many cycles the transition is broken up into. Expensive to increase but makes the transition smoother
-#define COLOR_CYCLES 15
+#define COLOR_CYCLES 5 // CORVAX EDIT CHANGE - Dawn Light Stall - every cycle relights the whole city. ORIGINAL: 15
 /datum/controller/subsystem/city_time/proc/transition_light(end_color = GLOB.base_starlight_color, end_range = GLOB.starlight_range, end_power = GLOB.starlight_power)
 	set waitfor = FALSE
 	var/start_color = GLOB.base_starlight_color
@@ -75,15 +75,36 @@ SUBSYSTEM_DEF(city_time)
 	var/start_power = GLOB.starlight_power
 
 	for(var/i in 1 to COLOR_CYCLES)
+		// CORVAX EDIT ADD START - Dawn Light Stall
+		if(i == COLOR_CYCLES)
+			GLOB.base_starlight_color = end_color
+			relight_outdoors(end_color, end_range, end_power)
+			break
+		// CORVAX EDIT ADD END - Dawn Light Stall
 		var/walked_color = hsl_gradient(i/COLOR_CYCLES, 0, start_color, 1, end_color)
 		var/walked_range = LERP(start_range, end_range, i/COLOR_CYCLES)
 		var/walked_power = LERP(start_power, end_power, i/COLOR_CYCLES)
-		set_starlight(walked_color, walked_range, walked_power)
+		relight_outdoors(walked_color, walked_range, walked_power) // CORVAX EDIT CHANGE - Dawn Light Stall. ORIGINAL: set_starlight(walked_color, walked_range, walked_power)
 		sleep(TRANSITION_TIME/COLOR_CYCLES)
-	set_base_starlight(end_color, end_range, end_power)
+	// set_base_starlight(end_color, end_range, end_power) // CORVAX EDIT REMOVAL - Dawn Light Stall
 	shifting_colors = FALSE
 #undef COLOR_CYCLES
 #undef TRANSITION_TIME
+
+// CORVAX EDIT ADD START - Dawn Light Stall
+/// set_starlight relights every outdoor turf in a single tick, spreading it over ticks keeps dawn from stalling the server
+/datum/controller/subsystem/city_time/proc/relight_outdoors(star_color, range, power)
+	var/old_star_color = GLOB.starlight_color
+	GLOB.starlight_color = star_color
+	for(var/turf/lit as anything in GLOB.starlight)
+		lit.set_light(l_range = range, l_power = power, l_color = star_color)
+		CHECK_TICK
+	if(star_color == old_star_color)
+		return
+	for(var/obj/light as anything in GLOB.starlight_objects)
+		light.color = star_color
+	SEND_GLOBAL_SIGNAL(COMSIG_STARLIGHT_COLOR_CHANGED, old_star_color, star_color)
+// CORVAX EDIT ADD END - Dawn Light Stall
 
 /datum/controller/subsystem/city_time/proc/on_world_status(datum/source, list/entries)
 	SIGNAL_HANDLER
