@@ -7431,6 +7431,7 @@
 #include "modular_corvax\modules\tts\code\seeds\base.dm"
 #include "modular_corvax\modules\tts\code\seeds\silero.dm"
 #include "modular_corvax\modules\umbra\code\umbra.dm"
+#include "modular_corvax\modules\view_census\code\view_census.dm"
 #include "modular_corvax\modules\weapons\code\ammo_boxes.dm"
 #include "modular_corvax\modules\weapons\code\ammo_casings.dm"
 #include "modular_corvax\modules\weapons\code\projectiles.dm"
