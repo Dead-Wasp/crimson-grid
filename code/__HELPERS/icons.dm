@@ -425,7 +425,7 @@ world
 	var/static/icon/flat_template = icon('icons/blanks/32x32.dmi', "nothing")
 	var/icon/flat = icon(flat_template)
 
-	if(!appearance || appearance.alpha <= 0)
+	if(!appearance || (!islist(appearance.color) && appearance.alpha <= 0)) // CORVAX EDIT - BYOND 516.1689 reads matrix[16]*255 as alpha, which is 0 for lighting_object color matrices
 		return flat
 
 	if(start)
@@ -481,7 +481,8 @@ world
 		if(render_icon)
 			copy = image(icon=curicon, icon_state=curstate, layer=appearance.layer, dir=base_icon_dir)
 			copy.color = appearance.color
-			copy.alpha = appearance.alpha
+			if(!islist(appearance.color)) // CORVAX EDIT - avoid clobbering color matrix alpha on BYOND 516.1689+
+				copy.alpha = appearance.alpha
 			copy.blend_mode = curblend
 			layers[copy] = appearance.layer
 
@@ -515,7 +516,7 @@ world
 		var/next_parentcolor = appearance.color || parentcolor
 
 		for(var/image/layer_image as anything in layers)
-			if(layer_image.alpha == 0)
+			if(!islist(layer_image.color) && layer_image.alpha == 0) // CORVAX EDIT
 				continue
 
 			if(layer_image == copy) // 'layer_image' is an /image based on the object being flattened.
@@ -561,7 +562,7 @@ world
 			flat.Blend(add, blendMode2iconMode(curblend), layer_image.pixel_x + layer_image.pixel_w + 2 - flatX1, layer_image.pixel_y + layer_image.pixel_z + 2 - flatY1)
 
 
-		if(appearance.alpha < 255)
+		if(!islist(appearance.color) && appearance.alpha < 255) // CORVAX EDIT
 			flat.Blend(rgb(255, 255, 255, appearance.alpha), ICON_MULTIPLY)
 
 		if(no_anim)
@@ -574,7 +575,7 @@ world
 	else if (render_icon) // There's no overlays.
 		var/icon/final_icon = icon(icon(curicon, curstate, base_icon_dir), "", SOUTH, no_anim ? TRUE : null)
 
-		if (appearance.alpha < 255)
+		if(!islist(appearance.color) && appearance.alpha < 255) // CORVAX EDIT
 			final_icon.Blend(rgb(255,255,255, appearance.alpha), ICON_MULTIPLY)
 
 		if (appearance.color)
