@@ -1,6 +1,6 @@
 ## Bugfixes
 
-Module ID: ATM_PIN, ROULETTE_CARDS, VITAE_FEEDING_LOCK, SAFE_IMAGE_URLS, ZULO_NONLETHALS, JITTER_Z_CHANGE
+Module ID: ATM_PIN, ROULETTE_CARDS, VITAE_FEEDING_LOCK, SAFE_IMAGE_URLS, ZULO_NONLETHALS, JITTER_Z_CHANGE, STATUE_FORM_ALPHA, GARGOYLE_WINGS_MASQUERADE
 
 ### Description:
 
@@ -13,6 +13,8 @@ Assorted fixes to upstream behaviour.
 - **SAFE_IMAGE_URLS.** Clients load other players' image links, so a link to an attacker's host leaks the viewer's IP. `is_safe_image_url()` accepts only `https://<host from GLOB.safe_image_hosts>/<path>.<jpg|jpeg|png|webp>`. It is checked when a headshot or phone wallpaper is set and when a headshot is sent to the examine panel or admin editor. `set_background` accepts only `BG_<n>` keys.
 - **VITAE_FEEDING_LOCK.** A mob being fed vitae gets `/datum/status_effect/receiving_vitae`; other Kindred cannot start feeding it until the first one finishes. The effect expires one second after the feeding window.
 - **ZULO_NONLETHALS.** Zulo form has `TRAIT_TASER_PEPPER_IMMUNE`: taser electrodes do not catch, the hand taser does nothing, pepper spray counts as blocked.
+- **STATUE_FORM_ALPHA.** Statue form (Stillness of Death) tinted the mob through a `color` matrix. While `color` is a matrix BYOND folds alpha into it: `animate(alpha = 255)` from ending Skin of the Chameleon rewrote the matrix, the `alpha` var stayed at 10/40, and clearing the colour on leaving the statue left the gargoyle nearly invisible for good. The tint is now a colour filter (`color_matrix_filter`), so `alpha` stays independent.
+- **GARGOYLE_WINGS_MASQUERADE.** Spread gargoyle wings breach the Masquerade like an inhuman face: once per turn, if a conscious witness is in view, the wings are not tucked, clothing does not hide them (`slot_blocker`) and the gargoyle is not in statue form. Witness reason: flying or walking with spread wings.
 - **JITTER_Z_CHANGE.** The jitter shake (`do_jitter_animation`, a looped parallel `animate()`) keeps rendering on the client with the old plane offset after the mob moves to a z level on another plane layer (stairs, ladders, manholes). The emissive blockers of the stale appearance then draw on the game plane and the mob shows as a black silhouette until the shake ends. Jitter now stops the running animation on such a z change; the next jitter tick starts a new one with the current planes.
 - One-line fixes:
   - Conjured flames had `heat` 0 and could not light anything.
@@ -37,6 +39,7 @@ Assorted fixes to upstream behaviour.
 - `modular_darkpack/modules/powers/code/discipline/thanatosis/thanatosis.dm`: `/datum/storyteller_roll/putrefaction`, `putrefaction/activate`
 - `modular_vcg/modules/donator/code/prefs_and_client.dm`: removed the headshot donator gate
 - `tgui/packages/tgui/darkpack_interfaces/Atm/types.ts`, `tgui/packages/tgui/interfaces/VaultDoor.jsx`: removed fields the server no longer sends
+- `modular_darkpack/modules/merits_flaws/code/positive_quirks/stillness_of_death.dm`: `activate_statue` (STATUE_FORM_ALPHA)
 
 ### Modular Overrides:
 
@@ -45,6 +48,7 @@ Assorted fixes to upstream behaviour.
 - `code/safe_image_urls.dm`: `GLOB.safe_image_hosts`, `/proc/is_safe_image_url`
 - `code/vitae_feeding_lock.dm`: `/datum/status_effect/receiving_vitae`, `give_vitae/proc/claim_vitae_target`, `release_vitae_target`
 - `code/zulo_nonlethals.dm`: `/datum/status_effect/tased/on_apply`, `handtaser/baton_effect`, `handtaser/get_stun_description`, `/mob/living/carbon/human/is_pepper_proof`
+- `code/gargoyle_wings_masquerade.dm`: `/obj/item/organ/wings/functional/gargoyle` `wings_masquerade_cooldown`, `on_life`, `proc/wings_seen` (GARGOYLE_WINGS_MASQUERADE)
 
 ### Defines:
 
