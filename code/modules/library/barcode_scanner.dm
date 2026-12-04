@@ -46,60 +46,15 @@
 	return NONE
 
 /obj/item/barcodescanner/proc/interact_with_book(obj/item/book/target_book, mob/living/user)
-	var/obj/machinery/computer/libraryconsole/bookmanagement/linked_computer = computer_ref?.resolve()
-	if(isnull(linked_computer))
-		user.balloon_alert(user, "нет связи с компьютером!")
-		return ITEM_INTERACT_BLOCKING
-
-	switch(scan_mode)
-		if(BARCODE_SCANNER_CHECKIN)
-			var/list/checkouts = linked_computer.checkouts
-			for(var/checkout_ref in checkouts)
-				var/datum/borrowbook/maybe_ours = checkouts[checkout_ref]
-				if(!target_book.book_data.compare(maybe_ours.book_data))
-					continue
-				checkouts -= checkout_ref
-				linked_computer.checkout_update()
-				balloon_alert(user, "книга возвращена")
-				playsound(src, 'sound/items/barcodebeep.ogg', 20, FALSE)
-				return ITEM_INTERACT_SUCCESS
-
-			user.balloon_alert(user, "книга не выдавалась!")
-			return ITEM_INTERACT_BLOCKING
-
-		if(BARCODE_SCANNER_CHECKOUT)
-			var/list/checkouts = linked_computer.checkouts
-			for(var/checkout_ref in checkouts)
-				var/datum/borrowbook/maybe_ours = checkouts[checkout_ref]
-				if(target_book.book_data.compare(maybe_ours.book_data))
-					user.balloon_alert(user, "книга уже выдана!")
-					return ITEM_INTERACT_BLOCKING
-			for(var/copy_ref in linked_computer.inventory)
-				if(!target_book.book_data.compare(linked_computer.inventory[copy_ref]))
-					continue
-				linked_computer.checking_out_book = target_book.book_data
-				balloon_alert(user, "готово к выдаче")
-				playsound(src, 'sound/items/barcodebeep.ogg', 20, FALSE)
-				return ITEM_INTERACT_SUCCESS
-			user.balloon_alert(user, "нет в каталоге!")
-			return ITEM_INTERACT_BLOCKING
-
-		if(BARCODE_SCANNER_INVENTORY)
-			var/datum/book_info/our_copy = target_book.book_data.return_copy()
-			linked_computer.inventory[ref(our_copy)] = our_copy
-			linked_computer.inventory_update()
-			balloon_alert(user, "добавлено в каталог")
-			playsound(src, 'sound/items/barcodebeep.ogg', 20, FALSE)
-			return ITEM_INTERACT_SUCCESS
-
-	return NONE
+	return //CRIMSON GRID EDIT - PC
 
 /obj/item/barcodescanner/attack_self(mob/user)
 	. = ..()
 	if(.)
 		return
-	if(!computer_ref?.resolve())
-		balloon_alert(user, "подключите к компьютеру!")
+	//CRIMSON GRID EDIT - PC
+	if(!GLOB.pc_networks[network_id])
+		balloon_alert(user, "подключите к сети!")
 		return
 	switch(scan_mode)
 		if(BARCODE_SCANNER_CHECKIN)
