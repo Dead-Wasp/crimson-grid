@@ -44,9 +44,9 @@
 
 #define SUPERVISOR_TRIAD "Хозяином Горы"
 
-#define SUPERVISOR_CORAX_HOS "Raven Laws and Helios" // CRIMSON EDIT ADDITION - Corax and Helios Overnight Services Addition
+#define SUPERVISOR_CORAX_HOS "Законам Коракс и Гелиосу" // CRIMSON EDIT ADDITION - Corax and Helios Overnight Services Addition
 
-#define SUPERVISOR_MAIL "Federal Government" // CRIMSON EDIT ADDITION - Mail Office
+#define SUPERVISOR_MAIL "Федеральному правительству" // CRIMSON EDIT ADDITION - Mail Office
 
 #define EXP_TYPE_TRIAD "Chinese Triad"
 

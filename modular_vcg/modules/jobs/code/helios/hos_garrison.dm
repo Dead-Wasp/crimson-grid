@@ -25,7 +25,7 @@
 	)
 
 	allowed_splats = list(SPLAT_CORAX, SPLAT_KINFOLK)
-	description = "You are a Garrison of Helios Overnight Services, gathering intel for clients and acting as a private investigator. It is your job to serve under your superiors, and as a family of Helios Overnight Services. Above all, you are sworn to the Nest perched atop Helios Overnight Services, and you must defend it with your life."
+	description = "Вы — оперативник «Ночной службы Гелиос»: собираете разведданные для клиентов и выступаете в роли частного детектива. Ваша обязанность — служить под началом вышестоящих и действовать как одна семья в составе «Ночной службы Гелиос». Прежде всего вы присягнули Гнезду, расположенному на крыше «Ночной службы Гелиос», и обязаны защищать его ценой жизни."
 	minimum_masquerade = 3
 
 /datum/outfit/job/vampire/hos_garrison

@@ -91,6 +91,6 @@
 		examine_roll.reroll_cooldown = 1 SCENES
 	var/roll_result = examine_roll.st_roll(user, src)
 	if(owner)
-		. += span_notice("В нём указано, что оно принадлежит [owner.declent_ru(GENITIVE)] и выдано местным полицейским управлением.")
+		. += span_notice("В нём указано, что оно принадлежит [owner] и выдано местным полицейским управлением.")
 		if(fake && (roll_result == ROLL_SUCCESS))
 			. += span_notice("Похоже на грубую подделку.")

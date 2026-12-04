@@ -27,7 +27,7 @@
 	)
 
 	allowed_splats = list(SPLAT_CORAX, SPLAT_KINFOLK)
-	description = "You are the Executive Manager of Helios Overnight Services. It is your job to assist the Lead Coordinator in all tasks and duties relating to the business, whether it be dispatching personnel, managing intel or dispatching personnel and packages. Beyond the business, you are bound to the Nest perched atop Helios Overnight Services, and you must help guard and keep it alongside your kin."
+	description = "Вы — исполнительный менеджер «Ночной службы Гелиос». Ваша задача — помогать ведущему координатору во всех делах и обязанностях, связанных с бизнесом, будь то направление сотрудников, управление разведданными или отправка сотрудников и посылок. Помимо дел компании, вы связаны с Гнездом, расположенным на крыше «Ночной службы Гелиос», и обязаны помогать охранять и оберегать его вместе с вашими сородичами."
 	minimum_masquerade = 3
 
 /datum/outfit/job/vampire/hos_executive

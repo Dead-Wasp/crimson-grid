@@ -1,6 +1,7 @@
 /datum/quirk/darkpack/forked_tongue
 	name = "Forked Tongue"
-	desc = "You have a forked tongue that makes pronouncing the letter s sound like hissing."
+	ru_name = "Раздвоенный язык"
+	desc = "У вас раздвоенный язык, поэтому звук \"с\" вы произносите с шипением."
 	icon = FA_ICON_S
 	value = -1
 	allowed_splats = list(SPLAT_KINDRED)
@@ -24,15 +25,13 @@
 
 /datum/quirk/darkpack/permafangs/fake
 	name = "Cosmetic Fangs"
-	desc = {"You've had your teeth filed or are wearing prosthetics for one reason or another,
-	giving the appearance of fangs in your mouth.
-	Many view your fangs as something exotic or eccentric
-	but a few superstitious may find this more than exotic..."}
+	ru_name = "Бутафорские клыки"
+	desc = "Вы подпилили зубы или носите накладки, и теперь кажется, что у вас во рту клыки. Многие сочтут это экзотикой или причудой, но кое-кто из суеверных увидит в них нечто большее..."
 	value = -1
-	gain_text = span_notice("Your feel your teeth becoming sharp")
-	lose_text = span_notice("You feel your teeth becoming normal again.")
+	gain_text = span_notice("Вы чувствуете, как ваши зубы заостряются")
+	lose_text = span_notice("Вы чувствуете, как зубы снова становятся обычными.")
 	allowed_splats = list(SPLAT_NONE, SPLAT_GHOUL)
-	failure_message = "You feel your teeth becoming normal again."
+	failure_message = "Вы чувствуете, как зубы снова становятся обычными."
 
 /datum/quirk/darkpack/wyrmtainted_trait/not_kinfolk
 	value = -1
@@ -40,7 +39,8 @@
 
 /datum/quirk/darkpack/addict
 	name = "Addict"
-	desc = "You are addicted to something that doesn't exist. Suffer."
+	ru_name = "Зависимый"
+	desc = "Вы зависимы от чего-то, чего не существует. Страдайте."
 	abstract_type = /datum/quirk/darkpack/addict
 	quirk_flags = QUIRK_PROCESSES
 	no_process_traits = list(TRAIT_LIVERLESS_METABOLISM)
@@ -69,28 +69,30 @@
 		if(!LAZYACCESS(human_holder.last_mind?.active_addictions, addiction_type))
 			missing_addiction = TRUE
 	if(deleted || missing_addiction)
-		to_chat(quirk_holder, span_danger("You thought you kicked it, but you feel like you're falling back onto bad habits.."))
+		to_chat(quirk_holder, span_danger("Вы думали, что завязали, но чувствуете, что возвращаетесь к старым вредным привычкам.."))
 		for(var/addiction in reagent_instance.addiction_types)
 			human_holder.last_mind?.add_addiction_points(addiction, 1000) ///Max that shit out
 
 /datum/quirk/darkpack/addict/smoker
 	name = "Smoker"
-	desc = "Sometimes you just really want a smoke. Probably not great for your lungs."
+	ru_name = "Курильщик"
+	desc = "Иногда вам просто очень хочется покурить. Вероятно, это не лучшим образом сказывается на ваших лёгких."
 	icon = FA_ICON_SMOKING
 	value = -2
-	gain_text = span_danger("You could really go for a smoke right about now.")
-	lose_text = span_notice("You don't feel nearly as hooked to nicotine anymore.")
-	medical_record_text = "Patient is a current smoker."
+	gain_text = span_danger("Прямо сейчас вам бы очень не помешало покурить.")
+	lose_text = span_notice("Вы больше не чувствуете такой сильной тяги к никотину.")
+	medical_record_text = "У пациента выявлена никотиновая зависимость."
 	mob_trait = TRAIT_SMOKER
 	reagent_type = /datum/reagent/drug/nicotine
 
 /datum/quirk/darkpack/addict/alcoholic
 	name = "Alcoholic"
-	desc = "You just can't live without alcohol. Your liver is a machine that turns ethanol into acetaldehyde."
+	ru_name = "Алкоголик"
+	desc = "Вы просто не можете жить без алкоголя. Ваша печень — это машина, превращающая этанол в ацетальдегид."
 	icon = FA_ICON_WINE_GLASS
 	value = -2
-	gain_text = span_danger("You really need a drink.")
-	lose_text = span_notice("Alcohol doesn't seem nearly as enticing anymore.")
-	medical_record_text = "Patient is an alcoholic."
+	gain_text = span_danger("Вам очень хочется выпить.")
+	lose_text = span_notice("Алкоголь больше не кажется вам таким соблазнительным.")
+	medical_record_text = "У пациента выявлена алкогольная зависимость."
 	mob_trait = TRAIT_HEAVY_DRINKER
 	reagent_type = /datum/reagent/consumable/ethanol

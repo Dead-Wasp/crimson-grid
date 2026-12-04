@@ -344,6 +344,8 @@ GLOBAL_LIST_INIT(job_titles_ru, list(
 	"EMT" = "Фельдшер скорой",
 	"Clinic Orderly" = "Санитар клиники",
 	"Hospise Orderly" = "Санитар хосписа",
+	"General Counsel" = "Юридичееский консультант",
+	"Hospital Attorney" = "Адвокат больницы",
 	"Endron Branch Lead" = "Глава филиала \"Эндрон\"",
 	"Endron Branch Director" = "Директор филиала \"Эндрон\"",
 	"Endron Regional Director" = "Региональный директор \"Эндрон\"",
@@ -362,6 +364,10 @@ GLOBAL_LIST_INIT(job_titles_ru, list(
 	"Endron Secretary" = "Секретарь \"Эндрон\"",
 	"Endron Researcher" = "Исследователь \"Эндрон\"",
 	"Endron Labourer" = "Рабочий \"Эндрон\"",
+	"Mail Officer" = "Почтальон",
+	"Lead Coordinator" = "Ведущий координатор",
+	"Executive Manager" = "Исполнительный менеджер",
+	"Garrison" = "Оперативник \"Гелиос\"",
 ))
 
 GLOBAL_LIST_EMPTY(job_titles_ru_to_en)
@@ -405,6 +411,7 @@ GLOBAL_LIST_INIT(department_names_ru, list(
 	"Garou Nation" = "Нация Гару",
 	"Society of Leopold" = "Общество Леопольда",
 	"Chinese Triad" = "Китайская триада",
+	"Helios Overnight Services" = "Ночная служба «Гелиос»",
 ))
 
 // Use it ONLY for display!!
