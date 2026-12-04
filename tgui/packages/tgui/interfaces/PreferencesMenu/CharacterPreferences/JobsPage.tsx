@@ -662,6 +662,13 @@ export function JobsPage() {
                   hoveringOver={hoveringOver}
                   setHoveringOver={setHoveringOver}
                 />
+                <Department
+                  department="Helios Overnight Services" // Crimson Grid edit - Added Helios Overnight Services
+                  dragging={dragging}
+                  setDragging={setDragging}
+                  hoveringOver={hoveringOver}
+                  setHoveringOver={setHoveringOver}
+                />
               </Stack>
             </Stack.Item>
             <Stack.Item mt={-3.9}>
@@ -758,13 +765,6 @@ export function JobsPage() {
                 />
                 <Department
                   department="Chinese Triad" // Crimson Grid edit - Added Triad
-                  dragging={dragging}
-                  setDragging={setDragging}
-                  hoveringOver={hoveringOver}
-                  setHoveringOver={setHoveringOver}
-                />
-                <Department
-                  department="Helios Overnight Services" // Crimson Grid edit - Added Helios Overnight Services
                   dragging={dragging}
                   setDragging={setDragging}
                   hoveringOver={hoveringOver}

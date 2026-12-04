@@ -50,6 +50,7 @@ export const JOBS_RU = {
   Unassigned: 'Без должности',
   'Street Janitor': 'Дворник',
   'Taxi Driver': 'Таксист',
+  'Mail Officer': 'Почтальон',
   'Red News Reporter': 'Репортёр RED News',
   Priest: 'Священник',
   'Club Worker': 'Работник клуба',
@@ -100,6 +101,7 @@ export const JOBS_RU = {
   'Clinic Director': 'Директор клиники',
   Doctor: 'Доктор',
   'Clinic Guard': 'Охранник клиники',
+  'General Counsel': 'Юридический консультант',
   // Warehouse
   Dealer: 'Диллер',
   'Supply Technician': 'Кладовщик',
@@ -127,6 +129,10 @@ export const JOBS_RU = {
   'Deputy Mountain Master': 'Заместитель Хозяина Горы',
   'Red Pole': 'Красный Шест',
   'Blue Lanterns': 'Синий Фонарь',
+  // Helios
+  'Lead Coordinator': 'Ведущий координатор',
+  'Executive Manager': 'Исполнительный менеджер',
+  'Garrison': 'Оперативник "Гелиос"',
   // Alternative titles
   'Private Investigator': 'Частный детектив',
   'Private Security': 'Частный охранник',
@@ -190,6 +196,7 @@ export const JOBS_RU = {
   EMT: 'Фельдшер скорой',
   'Clinic Orderly': 'Санитар клиники',
   'Hospise Orderly': 'Санитар хосписа',
+  'Hospital Attorney': 'Адвокат больницы',
   'Endron Branch Lead': 'Глава филиала "Эндрон"',
   'Endron Branch Director': 'Директор филиала "Эндрон"',
   'Endron Regional Director': 'Региональный директор "Эндрон"',
@@ -250,6 +257,7 @@ export const DEPARTMENTS_RU = {
   'Garou Nation': 'Нация Гару',
   'Society of Leopold': 'Общество Леопольда',
   'Chinese Triad': 'Китайская триада',
+  'Helios Overnight Services': 'Ночная служба «Гелиос»',
 };
 
 export const EXP_TYPES_RU = {
@@ -283,4 +291,6 @@ export const EXP_TYPES_RU = {
   'Strip Club': 'Стрип-клуб',
   'Society of Leopold': 'Общество Леопольда',
   'Chinese Triad': 'Китайская триада',
+  'Helios Overnight Services': 'Ночная служба «Гелиос»',
+  'Mail Office': 'Почтальон',
 };

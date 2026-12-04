@@ -61,6 +61,7 @@
 #define JOB_ORDINARY_CITIZEN_RU "Без должности"
 #define JOB_STREET_JANITOR_RU "Дворник"
 #define JOB_TAXI_DRIVER_RU "Таксист"
+#define JOB_CITY_MAILMAN_RU "Почтальон"
 #define JOB_RED_NEWS_REPORTER_RU "Репортёр RED News"
 #define JOB_PRIEST_RU "Священник"
 #define JOB_CLUB_WORKER_RU "Работник клуба"
@@ -139,6 +140,10 @@
 #define JOB_DEPUTY_MOUNTAIN_MASTER_RU "Заместитель Хозяина Горы"
 #define JOB_TRIAD_RED_POLE_RU "Красный Шест"
 #define JOB_TRIAD_BLUE_LANTERNS_RU "Синий Фонарь"
+//Helios
+#define JOB_HOS_COORDINATOR_RU "Ведущий координатор"
+#define JOB_HOS_EXECUTIVE_RU "Исполнительный менеджер"
+#define JOB_HOS_GARRISON_RU "Оперативник \"Гелиос\""
 
 GLOBAL_LIST_INIT(job_titles_ru, list(
 	//No department
@@ -203,6 +208,7 @@ GLOBAL_LIST_INIT(job_titles_ru, list(
 	JOB_ORDINARY_CITIZEN = JOB_ORDINARY_CITIZEN_RU,
 	JOB_STREET_JANITOR = JOB_STREET_JANITOR_RU,
 	JOB_TAXI_DRIVER = JOB_TAXI_DRIVER_RU,
+	JOB_CITY_MAILMAN = JOB_CITY_MAILMAN_RU,
 	JOB_RED_NEWS_REPORTER = JOB_RED_NEWS_REPORTER_RU,
 	JOB_PRIEST = JOB_PRIEST_RU,
 	JOB_CLUB_WORKER = JOB_CLUB_WORKER_RU,
@@ -281,6 +287,10 @@ GLOBAL_LIST_INIT(job_titles_ru, list(
 	JOB_DEPUTY_MOUNTAIN_MASTER = JOB_DEPUTY_MOUNTAIN_MASTER_RU,
 	JOB_TRIAD_RED_POLE = JOB_TRIAD_RED_POLE_RU,
 	JOB_TRIAD_BLUE_LANTERNS = JOB_TRIAD_BLUE_LANTERNS_RU,
+	//Helios
+	JOB_HOS_COORDINATOR = JOB_HOS_COORDINATOR_RU,
+	JOB_HOS_EXECUTIVE = JOB_HOS_EXECUTIVE_RU,
+	JOB_HOS_GARRISON = JOB_HOS_GARRISON_RU,
 	//Alternative titles
 	"Private Investigator" = "Частный детектив",
 	"Private Security" = "Частный охранник",
