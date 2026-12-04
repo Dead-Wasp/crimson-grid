@@ -1,9 +1,9 @@
 /datum/job/vampire/zadruga
 	title = JOB_ZADRUGA
 	faction = FACTION_OLD_TZIMISCE // CORVAX EDIT : FACTION_SABBAT>FACTION_OLD_TZIMISCE
-	total_positions = 2
-	spawn_positions = 2
-	supervisors = "законами гостеприимства"
+	total_positions = 5 // Crimson Grid Addition: #PR 663 - Bolstering Oldest House with more Zadrugas
+	spawn_positions = 5
+	supervisors = " законами гостеприимства"
 	config_tag = "ZADRUGA"
 	outfit = /datum/outfit/job/vampire/zadruga
 	job_flags = CITY_JOB_FLAGS

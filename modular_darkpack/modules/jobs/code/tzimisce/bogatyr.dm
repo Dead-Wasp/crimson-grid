@@ -18,8 +18,7 @@
 	allowed_clans = list(VAMPIRE_CLAN_TZIMISCE)
 
 	description = "Течёт ли в вас кровь Воеводы-в-Ожидании или вы удостоились этой чести иначе, вы из рода Воеводы. Защищайте свою Семью, как Семья защитила бы вас."
-	maximal_generation = 9
-	maximum_immortal_age = 200
+	minimal_generation = 10
 	minimum_masquerade = 2
 
 	known_contacts = list(

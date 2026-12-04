@@ -18,7 +18,8 @@
 	allowed_splats = list(SPLAT_KINDRED)
 	allowed_clans = list(VAMPIRE_CLAN_TZIMISCE)
 
-	description = "Вы дитя Воеводы-в-Ожидании, древнего старейшины Цимисхов, что покоится в земле дольше, чем стоит город, выросший на его костях. Чтите его каждым своим поступком и помните: вы ходите под его покровительством."
+	description = "Вы дитя Воеводы-В-Ожидании, древнего старейшины Цимисхов, что покоится в земле дольше, чем стоит город, выросший на его костях. Чтите его каждым своим поступком и помните: вы ходите под его покровительством."
+	minimal_generation = 10 // Crimson Grid Addition: #PR 663 - Adding requirements for Voivode (Wasnt there before???)
 	minimum_masquerade = 2
 
 	known_contacts = list(

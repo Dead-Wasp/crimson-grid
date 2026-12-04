@@ -39,15 +39,25 @@
 	if(logged_account)
 		. += span_notice("Экран светится: кто-то вошёл в свой счёт.")
 
+	//CRIMSON GRID EDIT - PC
+	if(locked)
+		. += span_warning("It is locked out by the network.")
+	//CRIMSON GRID EDIT END - PC
+
 /obj/machinery/atm/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	//CRIMSON GRID EDIT - PC
+	if(locked && (is_creditcard(tool) || iscash(tool)))
+		to_chat(user, span_warning("[src] is locked out by the network."))
+		return ITEM_INTERACT_BLOCKING
+	//CRIMSON GRID EDIT END - PC
 	if(is_creditcard(tool))
 		var/obj/item/card/credit/card = tool
 		if(logged_in)
 			to_chat(user, span_notice("В банкомат уже кто-то вошёл."))
 			return ITEM_INTERACT_BLOCKING
 		logged_account = card.registered_account
-		failed_pin_attempts = 0 // CORVAX EDIT ADD - ATM_PIN
 		to_chat(user, span_notice("Карта считана."))
+		SEND_SIGNAL(src, COMSIG_ATM_CARD_SWIPED) //CRIMSON GRID EDIT - PC
 		return ITEM_INTERACT_SUCCESS
 	else if(iscash(tool))
 		if(!logged_in)
@@ -85,6 +95,10 @@
 	. = ..()
 	if(.)
 		return
+	//CRIMSON GRID EDIT - PC
+	if(locked)
+		return FALSE
+	//CRIMSON GRID EDIT END - PC
 	if(!logged_account)
 		to_chat(usr, span_notice("Сначала проведите картой по считывателю [declent_ru(GENITIVE)]."))
 		return FALSE
@@ -96,6 +110,7 @@
 			if(params["bank_pin"] == logged_account.bank_pin)
 				logged_in = TRUE
 				failed_pin_attempts = 0
+				SEND_SIGNAL(src, COMSIG_ATM_LOGIN) //CRIMSON GRID EDIT - PC
 				return TRUE
 			failed_pin_attempts++
 			if(failed_pin_attempts >= max_pin_attempts)
@@ -103,9 +118,8 @@
 				failed_pin_attempts = 0
 				to_chat(usr, span_warning("Неверный ПИН-код. [capitalize(declent_ru(NOMINATIVE))] возвращает карту."))
 			else
-				to_chat(usr, span_warning("Неверный ПИН-код."))
-			return TRUE
-			// CORVAX EDIT CHANGE END
+				SEND_SIGNAL(src, COMSIG_ATM_LOGIN_FAILED) //CRIMSON GRID EDIT - PC
+				return FALSE
 		if("logout")
 			logged_in = FALSE
 			logged_account = null
@@ -132,10 +146,12 @@
 			return TRUE
 		if("deposit")
 			if(inserted_cash > 0)
+				var/deposited = inserted_cash //CRIMSON GRID EDIT - PC
 				logged_account.adjust_money(inserted_cash, "Банкомат: внесение наличных")
 				to_chat(usr, span_notice("Вы зачисляете на карту [inserted_cash] [MONEY_NAME_AUTOPURAL(inserted_cash)]. Теперь на счёте [logged_account.account_balance] [MONEY_NAME_AUTOPURAL(logged_account.account_balance)]."))
 				total_stored_cash += inserted_cash
 				inserted_cash = 0
+				SEND_SIGNAL(src, COMSIG_ATM_DEPOSIT, deposited) //CRIMSON GRID EDIT - PC
 				return TRUE
 			else
 				to_chat(usr, span_notice("В купюроприёмнике пусто, вносить нечего."))
@@ -158,6 +174,10 @@
 		total_stored_cash -= drop_amount
 		amount_drawn += drop_amount
 	logged_account.adjust_money(-amount_drawn, "Банкомат: снятие наличных")
+	//CRIMSON GRID EDIT - PC
+	if(amount_drawn)
+		SEND_SIGNAL(src, COMSIG_ATM_WITHDRAW, amount_drawn)
+	//CRIMSON GRID EDIT END - PC
 
 /obj/machinery/atm/proc/dump_cash()
 	while(total_stored_cash > 0)
