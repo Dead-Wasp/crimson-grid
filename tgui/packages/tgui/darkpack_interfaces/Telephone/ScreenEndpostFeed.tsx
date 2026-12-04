@@ -6,6 +6,8 @@ import { Box, Button, Icon, Stack } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 
 import { type Data, NavigableApps } from '.';
+// CRIMSON EDIT ADDITION - phone media
+import { PhotoPicker, PhotoPreview } from './PhotoPicker';
 
 const MAX_LENGTH = 140;
 
@@ -17,6 +19,7 @@ export type EndpostComment = {
   body: string;
   time: string;
   mine: BooleanLike;
+  photo: string | null; // CRIMSON EDIT ADDITION - phone media
 };
 
 export type EndpostPost = {
@@ -28,6 +31,7 @@ export type EndpostPost = {
   mine: BooleanLike;
   likes: number;
   liked: BooleanLike;
+  photo: string | null; // CRIMSON EDIT ADDITION - phone media
   comments: EndpostComment[];
 };
 
@@ -113,21 +117,32 @@ const Post = (props: {
   const { endpost_username } = data;
   const [open, setOpen] = useState(false);
   const [reply, setReply] = useState('');
+  // CRIMSON EDIT ADDITION START - phone media
+  const [replyPhoto, setReplyPhoto] = useState<number | null>(null);
+  const [pickingPhoto, setPickingPhoto] = useState(false);
+  const replyPreview = data.phone_photos.find(
+    (photo) => photo.id === replyPhoto,
+  );
+  // CRIMSON EDIT ADDITION END - phone media
   /** Id of the comment being answered, null when writing a plain comment */
   const [replyTo, setReplyTo] = useState<number | null>(null);
   // The comment may be deleted while the answer is being written; then it goes out as a plain comment
   const answered = post.comments.find((comment) => comment.id === replyTo);
 
   const sendReply = () => {
-    if (!reply.trim()) {
+    // CRIMSON EDIT ADDITION START - phone media
+    if (!reply.trim() && replyPhoto === null) {
       return;
     }
+    // CRIMSON EDIT ADDITION END - phone media
     act('endpost_comment', {
       post: post.id,
       body: reply,
       reply_to: answered?.id,
+      photo: replyPhoto ?? undefined, // CRIMSON EDIT ADDITION - phone media
     });
     setReply('');
+    setReplyPhoto(null); // CRIMSON EDIT ADDITION - phone media
     setReplyTo(null);
   };
 
@@ -156,6 +171,19 @@ const Post = (props: {
       <Box style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
         <TextWithNumbers text={post.body} dial={dial} />
       </Box>
+      {/* CRIMSON EDIT ADDITION START - phone media */}
+      {post.photo && (
+        <img
+          src={post.photo}
+          alt="Фотография"
+          style={{
+            maxWidth: '100%',
+            maxHeight: '12em',
+            imageRendering: 'pixelated',
+          }}
+        />
+      )}
+      {/* CRIMSON EDIT ADDITION END - phone media */}
       <Stack mt={0.5} color="#888" fontSize="0.85em">
         <Stack.Item
           mr={1.5}
@@ -224,6 +252,19 @@ const Post = (props: {
                 )}
                 <TextWithNumbers text={comment.body} dial={dial} />
               </Box>
+              {/* CRIMSON EDIT ADDITION START - phone media */}
+              {comment.photo && (
+                <img
+                  src={comment.photo}
+                  alt="Фотография"
+                  style={{
+                    maxWidth: '100%',
+                    maxHeight: '10em',
+                    imageRendering: 'pixelated',
+                  }}
+                />
+              )}
+              {/* CRIMSON EDIT ADDITION END - phone media */}
             </Box>
           ))}
           {endpost_username ? (
@@ -247,9 +288,26 @@ const Post = (props: {
                 setValue={setReply}
                 placeholder="Ответить..."
               />
-              <Button color="blue" disabled={!reply.trim()} onClick={sendReply}>
+              {/* CRIMSON EDIT ADDITION START - phone media */}
+              {replyPreview && (
+                <PhotoPreview
+                  url={replyPreview.url}
+                  onRemove={() => setReplyPhoto(null)}
+                />
+              )}
+              <Button
+                icon="image"
+                tooltip="Прикрепить фото"
+                onClick={() => setPickingPhoto(true)}
+              />
+              <Button
+                color="blue"
+                disabled={!reply.trim() && replyPhoto === null}
+                onClick={sendReply}
+              >
                 Ответить
               </Button>
+              {/* CRIMSON EDIT ADDITION END - phone media */}
             </>
           ) : (
             <Box fontSize="0.85em" color="#999">
@@ -258,6 +316,18 @@ const Post = (props: {
           )}
         </Box>
       )}
+      {/* CRIMSON EDIT ADDITION START - phone media */}
+      {pickingPhoto && (
+        <PhotoPicker
+          photos={data.phone_photos}
+          onClose={() => setPickingPhoto(false)}
+          onPick={(photo) => {
+            setReplyPhoto(photo.id);
+            setPickingPhoto(false);
+          }}
+        />
+      )}
+      {/* CRIMSON EDIT ADDITION END - phone media */}
     </Box>
   );
 };
@@ -277,6 +347,11 @@ export const ScreenEndpostFeed = (props: {
   } = data;
   const [composing, setComposing] = useState(false);
   const [body, setBody] = useState('');
+  // CRIMSON EDIT ADDITION START - phone media
+  const [postPhoto, setPostPhoto] = useState<number | null>(null);
+  const [pickingPhoto, setPickingPhoto] = useState(false);
+  const postPreview = data.phone_photos.find((photo) => photo.id === postPhoto);
+  // CRIMSON EDIT ADDITION END - phone media
 
   // The feed comes only while this screen is open: phones on other apps are not sent it
   useEffect(() => {
@@ -285,11 +360,14 @@ export const ScreenEndpostFeed = (props: {
   }, []);
 
   const submit = () => {
-    if (!body.trim()) {
+    // CRIMSON EDIT ADDITION START - phone media
+    if (!body.trim() && postPhoto === null) {
       return;
     }
-    act('submit_post', { body });
+    // CRIMSON EDIT ADDITION END - phone media
+    act('submit_post', { body, photo: postPhoto ?? undefined }); // CRIMSON EDIT ADDITION - phone media
     setBody('');
+    setPostPhoto(null); // CRIMSON EDIT ADDITION - phone media
     setComposing(false);
   };
 
@@ -361,18 +439,43 @@ export const ScreenEndpostFeed = (props: {
                 setValue={setBody}
                 placeholder="Что у вас нового?"
               />
+              {/* CRIMSON EDIT ADDITION START - phone media */}
+              {postPreview && (
+                <PhotoPreview
+                  url={postPreview.url}
+                  onRemove={() => setPostPhoto(null)}
+                />
+              )}
               <Stack>
                 <Stack.Item>
-                  <Button color="blue" disabled={!body.trim()} onClick={submit}>
+                  <Button
+                    icon="image"
+                    tooltip="Прикрепить фото"
+                    onClick={() => setPickingPhoto(true)}
+                  />
+                </Stack.Item>
+                <Stack.Item>
+                  <Button
+                    color="blue"
+                    disabled={!body.trim() && postPhoto === null}
+                    onClick={submit}
+                  >
                     Опубликовать
                   </Button>
                 </Stack.Item>
                 <Stack.Item>
-                  <Button color="gray" onClick={() => setComposing(false)}>
+                  <Button
+                    color="gray"
+                    onClick={() => {
+                      setComposing(false);
+                      setPostPhoto(null);
+                    }}
+                  >
                     Отмена
                   </Button>
                 </Stack.Item>
               </Stack>
+              {/* CRIMSON EDIT ADDITION END - phone media */}
             </>
           ) : (
             <Box color="#d32f2f">
@@ -381,6 +484,18 @@ export const ScreenEndpostFeed = (props: {
           )}
         </Stack.Item>
       )}
+      {/* CRIMSON EDIT ADDITION START - phone media */}
+      {pickingPhoto && (
+        <PhotoPicker
+          photos={data.phone_photos}
+          onClose={() => setPickingPhoto(false)}
+          onPick={(photo) => {
+            setPostPhoto(photo.id);
+            setPickingPhoto(false);
+          }}
+        />
+      )}
+      {/* CRIMSON EDIT ADDITION END - phone media */}
       <Stack.Item grow mb={6} style={{ overflowY: 'auto' }}>
         {posts.length === 0 ? (
           <Box p={2} textAlign="center" color="#999">

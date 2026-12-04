@@ -13,7 +13,7 @@ export const ScreenPhone = (props: {
 }) => {
   const { enteredNumber, setEnteredNumber, setApp } = props;
   const { act, data } = useBackend<Data>();
-  const { ringer, vibration, notification_sound } = data; // CRIMSON EDIT ADDITION - Original: const { ringer, vibration } = data;
+  const { ringer, vibration, notification_sound, calls_only } = data; // CRIMSON EDIT ADDITION - Original: const { ringer, vibration } = data;
 
   const [settings, setSettings] = useState(false);
 
@@ -38,12 +38,16 @@ export const ScreenPhone = (props: {
     <Stack vertical fill backgroundColor="#fff" textColor="#000">
       <Stack.Item>
         <Stack fill align="center" justify="space-between" ml={2} mr={2} mt={1}>
-          <Stack.Item
-            style={{ cursor: 'pointer' }}
-            onClick={() => setSettings((x) => !x)}
-          >
-            <Icon name="ellipsis" color={settings ? 'blue' : ''} size={2} />
-          </Stack.Item>
+          {/* CRIMSON EDIT ADDITION START - phone media */}
+          {!calls_only && (
+            <Stack.Item
+              style={{ cursor: 'pointer' }}
+              onClick={() => setSettings((x) => !x)}
+            >
+              <Icon name="ellipsis" color={settings ? 'blue' : ''} size={2} />
+            </Stack.Item>
+          )}
+          {/* CRIMSON EDIT ADDITION END - phone media */}
         </Stack>
       </Stack.Item>
       {settings ? (
@@ -98,7 +102,8 @@ export const ScreenPhone = (props: {
         </Stack.Item>
       ) : (
         <>
-          <Stack.Item>
+          {/* CRIMSON EDIT ADDITION START - phone media */}
+          <Stack.Item style={{ visibility: calls_only ? 'hidden' : 'visible' }}>
             <Stack align="center" justify="space-around">
               <Stack.Item
                 p={1}
@@ -116,6 +121,7 @@ export const ScreenPhone = (props: {
               </Stack.Item>
             </Stack>
           </Stack.Item>
+          {/* CRIMSON EDIT ADDITION END - phone media */}
           <Stack.Item mt={12}>
             <Box
               style={{
@@ -125,30 +131,36 @@ export const ScreenPhone = (props: {
               height={4}
             >
               <Stack fill align="center" justify="center">
-                <Tooltip content="Добавить контакт">
-                  <Stack.Item
-                    textAlign="center"
-                    ml={1}
-                    mr={1}
-                    style={{ cursor: 'pointer' }}
-                    onClick={() =>
-                      act('add_contact', { number: enteredNumber })
-                    }
-                  >
-                    <Icon name="plus" size={2} />
-                  </Stack.Item>
-                </Tooltip>
-                <Tooltip content="Заблокировать">
-                  <Stack.Item
-                    textAlign="center"
-                    ml={1}
-                    mr={1}
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => act('block', { number: enteredNumber })}
-                  >
-                    <Icon name="shield" size={2} />
-                  </Stack.Item>
-                </Tooltip>
+                {/* CRIMSON EDIT ADDITION START - phone media */}
+                {!calls_only && (
+                  <>
+                    <Tooltip content="Добавить контакт">
+                      <Stack.Item
+                        textAlign="center"
+                        ml={1}
+                        mr={1}
+                        style={{ cursor: 'pointer' }}
+                        onClick={() =>
+                          act('add_contact', { number: enteredNumber })
+                        }
+                      >
+                        <Icon name="plus" size={2} />
+                      </Stack.Item>
+                    </Tooltip>
+                    <Tooltip content="Заблокировать">
+                      <Stack.Item
+                        textAlign="center"
+                        ml={1}
+                        mr={1}
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => act('block', { number: enteredNumber })}
+                      >
+                        <Icon name="shield" size={2} />
+                      </Stack.Item>
+                    </Tooltip>
+                  </>
+                )}
+                {/* CRIMSON EDIT ADDITION END - phone media */}
                 <Stack.Item textAlign="center" fontSize={2} grow>
                   {enteredNumber}
                 </Stack.Item>

@@ -1,8 +1,9 @@
 // THIS IS A DARKPACK UI FILE
 import { useEffect, useRef, useState } from 'react';
 import { useBackend } from 'tgui/backend';
-import { Box, Icon, Stack } from 'tgui-core/components';
+import { Box, Button, Icon, Stack } from 'tgui-core/components'; // CRIMSON EDIT ADDITION - phone media
 import type { Data, NavigableApps } from '.';
+import { PhotoPicker } from './PhotoPicker'; // CRIMSON EDIT ADDITION - phone media
 import { ContactElement } from './ScreenContacts';
 
 export const Keyboard = (props: { onClick?: (keyPressed: string) => void }) => {
@@ -433,12 +434,23 @@ export const ScreenMessages = (props: {
 
   const [selectedContact, setSelectedContact] = useState<string | null>(null);
   const [messageText, setMessageText] = useState('');
+  // CRIMSON EDIT ADDITION START - phone media
+  const [pickingPhoto, setPickingPhoto] = useState(false);
+  const [creatingGroup, setCreatingGroup] = useState(false);
+  const [groupName, setGroupName] = useState('');
+  const [groupNumbers, setGroupNumbers] = useState<string[]>([]);
+  const [showMembers, setShowMembers] = useState(false);
+  const [memberNumber, setMemberNumber] = useState('');
+  const [groupText, setGroupText] = useState('');
+  const currentGroup = data.current_group;
+  // CRIMSON EDIT ADDITION END - phone media
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const prevMessageCountRef = useRef<number>(0);
 
   useEffect(() => {
     if (enteredNumber && !selectedContact) {
       setSelectedContact(enteredNumber);
+      act('view_group', { group: null }); // CRIMSON EDIT ADDITION - phone media
       act('view_conversation', { contact_number: enteredNumber });
       setEnteredNumber('');
     }
@@ -456,6 +468,14 @@ export const ScreenMessages = (props: {
     }
     prevMessageCountRef.current = messageCount;
   }, [current_conversation_messages]);
+  // CRIMSON EDIT ADDITION START - phone media
+  useEffect(() => {
+    if (currentGroup && messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop =
+        messagesContainerRef.current.scrollHeight;
+    }
+  }, [currentGroup?.id, currentGroup?.messages.length]);
+  // CRIMSON EDIT ADDITION END - phone media
 
   useEffect(() => {
     if (selectedContact && messagesContainerRef.current) {
@@ -484,8 +504,29 @@ export const ScreenMessages = (props: {
     }
   };
 
+  // CRIMSON EDIT ADDITION START - phone media
+  const handlePhoto = (id: number) => {
+    if (selectedContact) {
+      act('send_photo_message', { contact_number: selectedContact, photo: id });
+    } else if (currentGroup) {
+      act('group_send_photo', { group: currentGroup.id, photo: id });
+    }
+    setPickingPhoto(false);
+  };
+  const handleGroupKeyPress = (key: string) => {
+    if (key === 'Backspace') {
+      setGroupText((prev) => prev.slice(0, -1));
+    } else if (key !== 'Enter') {
+      setGroupText((prev) => prev + key);
+    } else if (groupText.trim() && currentGroup) {
+      act('group_send', { group: currentGroup.id, message_text: groupText });
+      setGroupText('');
+    }
+  };
+  // CRIMSON EDIT ADDITION END - phone media
   const handleSelectContact = (contactNumber: string) => {
     setSelectedContact(contactNumber);
+    act('view_group', { group: null }); // CRIMSON EDIT ADDITION - phone media
     act('view_conversation', { contact_number: contactNumber });
   };
 
@@ -564,7 +605,21 @@ export const ScreenMessages = (props: {
                     wordWrap: 'break-word',
                   }}
                 >
-                  {msg.message_text}
+                  {/* CRIMSON EDIT ADDITION START - phone media */}
+                  {msg.photo ? (
+                    <img
+                      src={msg.photo}
+                      alt="Фотография"
+                      style={{
+                        maxWidth: '100%',
+                        width: '9em',
+                        imageRendering: 'pixelated',
+                      }}
+                    />
+                  ) : (
+                    msg.message_text
+                  )}
+                  {/* CRIMSON EDIT ADDITION END - phone media */}
                   <Box
                     textAlign={msg.is_outgoing ? 'right' : 'left'}
                     fontSize={0.7}
@@ -594,73 +649,349 @@ export const ScreenMessages = (props: {
               margin-left: 2px;
             }
           `}</style>
-          <Box
-            p={0.5}
-            style={{
-              backgroundColor: '#fff',
-              borderRadius: '4px',
-              border: '1px solid #ccc',
-              minHeight: '2.5em',
-            }}
-          >
-            {messageText}
-            {messageText.length === 0 && selectedContact && (
-              <span className="cursor">|</span>
-            )}
-          </Box>
+          {/* CRIMSON EDIT ADDITION START - phone media */}
+          <Stack align="center">
+            <Stack.Item grow>
+              <Box
+                p={0.5}
+                style={{
+                  backgroundColor: '#fff',
+                  borderRadius: '4px',
+                  border: '1px solid #ccc',
+                  minHeight: '2.5em',
+                }}
+              >
+                {messageText}
+                {messageText.length === 0 && selectedContact && (
+                  <span className="cursor">|</span>
+                )}
+              </Box>
+            </Stack.Item>
+            <Stack.Item>
+              <Button
+                icon="image"
+                tooltip="Прикрепить фото"
+                onClick={() => setPickingPhoto(true)}
+              />
+            </Stack.Item>
+          </Stack>
+          {/* CRIMSON EDIT ADDITION END - phone media */}
         </Stack.Item>
         <Stack.Item mb={6}>
           <Keyboard onClick={handleKeyPress} />
         </Stack.Item>
+        {/* CRIMSON EDIT ADDITION START - phone media */}
+        {pickingPhoto && (
+          <PhotoPicker
+            photos={data.phone_photos}
+            onClose={() => setPickingPhoto(false)}
+            onPick={(photo) => handlePhoto(photo.id)}
+          />
+        )}
+        {/* CRIMSON EDIT ADDITION END - phone media */}
       </Stack>
     );
   }
 
-  // all of our gott dang convos are here
-  const seenConversations = JSON.parse(
-    localStorage.getItem('seen_conversations') || '{}',
-  );
-  const allContacts = Array.isArray(conversations)
-    ? conversations
-        .filter((c) => c.number !== my_number)
-        .sort((a, b) => {
-          const aTime =
-            typeof a.last_timestamp === 'number' ? a.last_timestamp : 0;
-          const bTime =
-            typeof b.last_timestamp === 'number' ? b.last_timestamp : 0;
-          return bTime - aTime;
-        }) // sort by most recent first
-        .map((c) => ({
-          name: getContactName(c.number),
-          number: c.number,
-          lastMessage: c.last_message_text,
-          isUnread:
-            (seenConversations[c.number] || 0) === 0 ||
-            (c.last_timestamp &&
-              c.last_timestamp > (seenConversations[c.number] || 0)), // fuck
-        }))
-    : [];
-  if (allContacts.length === 0) {
+  // CRIMSON EDIT ADDITION START - phone media
+  if (currentGroup) {
+    const availableContacts = our_contacts.filter(
+      (contact) =>
+        !currentGroup.members.some(
+          (member) => member.number === contact.number,
+        ),
+    );
     return (
       <Stack vertical fill backgroundColor="#fff" textColor="#000">
         <Stack.Item backgroundColor="#0069ff" textColor="#fff" p={1}>
           <Stack align="center">
             <Icon
               name="arrow-left"
-              onClick={() => setApp(null)}
+              onClick={() => {
+                act('view_group', { group: null });
+                setShowMembers(false);
+              }}
               style={{ cursor: 'pointer' }}
             />
-            Сообщения
+            <Stack.Item grow>
+              {currentGroup.name} ({currentGroup.members.length})
+            </Stack.Item>
+            <Button
+              icon="users"
+              tooltip="Участники"
+              onClick={() => setShowMembers(!showMembers)}
+            />
           </Stack>
         </Stack.Item>
-        <Stack.Item grow overflowY="auto">
-          <Box p={1} textAlign="center" textColor="#969696">
-            Переписок пока нет
+        {showMembers ? (
+          <Stack.Item grow overflowY="auto" p={1}>
+            {currentGroup.members.map((member) => (
+              <Box key={member.number} p={0.5}>
+                {member.name} ({member.number})
+              </Box>
+            ))}
+            {currentGroup.members.length < data.group_max_members && (
+              <>
+                <select
+                  value={memberNumber}
+                  onChange={(event) => setMemberNumber(event.target.value)}
+                  style={{ width: '100%' }}
+                >
+                  <option value="">Выберите контакт</option>
+                  {availableContacts.map((contact) => (
+                    <option key={contact.number} value={contact.number}>
+                      {contact.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  value={memberNumber}
+                  onChange={(event) => setMemberNumber(event.target.value)}
+                  placeholder="Номер"
+                  style={{ width: '100%' }}
+                />
+                <Button
+                  disabled={!memberNumber.trim()}
+                  onClick={() => {
+                    act('group_add_member', {
+                      group: currentGroup.id,
+                      number: memberNumber.trim(),
+                    });
+                    setMemberNumber('');
+                  }}
+                >
+                  Добавить участника
+                </Button>
+              </>
+            )}
+            <Box mt={2}>
+              <Button
+                color="red"
+                onClick={() => {
+                  act('group_leave', { group: currentGroup.id });
+                  setShowMembers(false);
+                }}
+              >
+                Выйти из чата
+              </Button>
+            </Box>
+          </Stack.Item>
+        ) : (
+          <>
+            <Stack.Item grow style={{ overflow: 'hidden' }}>
+              <div
+                ref={messagesContainerRef}
+                style={{ overflowY: 'auto', height: '100%' }}
+              >
+                {currentGroup.messages.map((msg, index) =>
+                  msg.system ? (
+                    <Box key={index} textAlign="center" color="#888" p={1}>
+                      {msg.message_text}
+                    </Box>
+                  ) : (
+                    <Stack
+                      key={index}
+                      p={1}
+                      justify={msg.is_outgoing ? 'flex-end' : 'flex-start'}
+                    >
+                      <Box
+                        backgroundColor={
+                          msg.is_outgoing ? '#0069ff' : '#e0e0e0'
+                        }
+                        textColor={msg.is_outgoing ? '#fff' : '#000'}
+                        p={1}
+                        style={{
+                          borderRadius: '8px',
+                          maxWidth: '75%',
+                          wordBreak: 'break-word',
+                        }}
+                      >
+                        {!msg.is_outgoing && (
+                          <Box bold fontSize={0.8}>
+                            {msg.sender_name}
+                          </Box>
+                        )}
+                        {msg.photo ? (
+                          <img
+                            src={msg.photo}
+                            alt="Фотография"
+                            style={{
+                              maxWidth: '100%',
+                              width: '9em',
+                              imageRendering: 'pixelated',
+                            }}
+                          />
+                        ) : (
+                          msg.message_text
+                        )}
+                        <Box textAlign="right" fontSize={0.7}>
+                          {msg.time}
+                        </Box>
+                      </Box>
+                    </Stack>
+                  ),
+                )}
+              </div>
+            </Stack.Item>
+            <Stack.Item
+              p={1}
+              backgroundColor="#f0f0f0"
+              style={{ borderTop: '1px solid #ddd' }}
+            >
+              <style>{`
+                @keyframes blink {
+                  0%, 50% { opacity: 1; }
+                  51%, 100% { opacity: 0; }
+                }
+                .cursor {
+                  display: inline-block;
+                  animation: blink 1s infinite;
+                  margin-left: 2px;
+                }
+              `}</style>
+              <Stack align="center">
+                <Stack.Item grow>
+                  <Box
+                    p={0.5}
+                    style={{
+                      backgroundColor: '#fff',
+                      borderRadius: '4px',
+                      border: '1px solid #ccc',
+                      minHeight: '2.5em',
+                      wordBreak: 'break-word',
+                    }}
+                  >
+                    {groupText}
+                    {groupText.length === 0 && (
+                      <span className="cursor">|</span>
+                    )}
+                  </Box>
+                </Stack.Item>
+                <Stack.Item>
+                  <Button
+                    icon="image"
+                    tooltip="Прикрепить фото"
+                    onClick={() => setPickingPhoto(true)}
+                  />
+                </Stack.Item>
+              </Stack>
+            </Stack.Item>
+            <Stack.Item>
+              <Keyboard onClick={handleGroupKeyPress} />
+            </Stack.Item>
+          </>
+        )}
+        <Stack.Item mb={6} />
+        {pickingPhoto && (
+          <PhotoPicker
+            photos={data.phone_photos}
+            onClose={() => setPickingPhoto(false)}
+            onPick={(photo) => handlePhoto(photo.id)}
+          />
+        )}
+      </Stack>
+    );
+  }
+
+  if (creatingGroup) {
+    const selectable = our_contacts.filter(
+      (contact) => contact.number !== my_number,
+    );
+    return (
+      <Stack vertical fill backgroundColor="#fff" textColor="#000">
+        <Stack.Item backgroundColor="#0069ff" textColor="#fff" p={1}>
+          <Icon
+            name="arrow-left"
+            onClick={() => setCreatingGroup(false)}
+            style={{ cursor: 'pointer' }}
+          />{' '}
+          Новый чат
+        </Stack.Item>
+        <Stack.Item p={1}>
+          <input
+            value={groupName}
+            onChange={(event) => setGroupName(event.target.value)}
+            placeholder="Название чата"
+            style={{ width: '100%' }}
+          />
+          <Box mt={1}>
+            Участники ({groupNumbers.length + 1}/{data.group_max_members})
           </Box>
+        </Stack.Item>
+        <Stack.Item grow overflowY="auto" p={1}>
+          {selectable.map((contact) => (
+            <Box key={contact.number} p={0.5}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={groupNumbers.includes(contact.number)}
+                  disabled={
+                    !groupNumbers.includes(contact.number) &&
+                    groupNumbers.length + 1 >= data.group_max_members
+                  }
+                  onChange={(event) =>
+                    setGroupNumbers(
+                      event.target.checked
+                        ? [...groupNumbers, contact.number]
+                        : groupNumbers.filter(
+                            (number) => number !== contact.number,
+                          ),
+                    )
+                  }
+                />{' '}
+                {contact.name} ({contact.number})
+              </label>
+            </Box>
+          ))}
+        </Stack.Item>
+        <Stack.Item mb={6} p={1}>
+          <Button
+            color="blue"
+            disabled={!groupName.trim() || !groupNumbers.length}
+            onClick={() => {
+              act('group_create', {
+                name: groupName.trim(),
+                numbers: groupNumbers,
+              });
+              setCreatingGroup(false);
+              setGroupName('');
+              setGroupNumbers([]);
+            }}
+          >
+            Создать чат
+          </Button>
         </Stack.Item>
       </Stack>
     );
   }
+  // CRIMSON EDIT ADDITION END - phone media
+
+  // CRIMSON EDIT ADDITION START - phone media
+  const seenConversations = JSON.parse(
+    localStorage.getItem('seen_conversations') || '{}',
+  );
+  const entries = [
+    ...conversations
+      .filter((conversation) => conversation.number !== my_number)
+      .map((conversation) => ({
+        kind: 'contact' as const,
+        id: conversation.number,
+        name: getContactName(conversation.number),
+        lastMessage: conversation.last_message_text,
+        timestamp: conversation.last_timestamp,
+        isUnread:
+          !seenConversations[conversation.number] ||
+          conversation.last_timestamp > seenConversations[conversation.number],
+      })),
+    ...data.group_chats.map((group) => ({
+      kind: 'group' as const,
+      id: group.id,
+      name: group.name,
+      count: group.members.length,
+      lastMessage: group.last_message_text,
+      timestamp: group.last_timestamp,
+    })),
+  ].sort((a, b) => b.timestamp - a.timestamp);
 
   return (
     <Stack vertical fill backgroundColor="#fff" textColor="#000">
@@ -671,22 +1002,51 @@ export const ScreenMessages = (props: {
             onClick={() => setApp(null)}
             style={{ cursor: 'pointer' }}
           />
-          Сообщения
+          <Stack.Item grow>Сообщения</Stack.Item>
+          <Button icon="plus" onClick={() => setCreatingGroup(true)}>
+            Новый чат
+          </Button>
         </Stack>
       </Stack.Item>
       <Stack.Item grow overflowY="auto">
-        <Stack vertical>
-          {allContacts?.map((contact) => (
-            <ContactElement
-              contact={contact}
-              key={contact.name + contact.number}
-              onClick={() => handleSelectContact(contact.number)}
-              time={contact.lastMessage || contact.number}
-              isUnread={contact.isUnread || false}
-            />
-          ))}
-        </Stack>
+        {entries.length ? (
+          entries.map((entry) =>
+            entry.kind === 'contact' ? (
+              <ContactElement
+                contact={{ name: entry.name, number: entry.id }}
+                key={`contact:${entry.id}`}
+                onClick={() => handleSelectContact(entry.id)}
+                time={entry.lastMessage || entry.id}
+                isUnread={!!entry.isUnread}
+              />
+            ) : (
+              <Box
+                key={`group:${entry.id}`}
+                p={1}
+                style={{ borderBottom: '1px solid #ddd', cursor: 'pointer' }}
+                onClick={() => {
+                  setSelectedContact(null);
+                  setShowMembers(false);
+                  act('view_group', { group: entry.id });
+                }}
+              >
+                <Icon name="users" mr={1} />
+                <Box as="span" bold>
+                  {entry.name} ({entry.count})
+                </Box>
+                <Box color="#888" mt={0.5}>
+                  {entry.lastMessage}
+                </Box>
+              </Box>
+            ),
+          )
+        ) : (
+          <Box p={1} textAlign="center" textColor="#969696">
+            Переписок пока нет
+          </Box>
+        )}
       </Stack.Item>
     </Stack>
   );
+  // CRIMSON EDIT ADDITION END - phone media
 };

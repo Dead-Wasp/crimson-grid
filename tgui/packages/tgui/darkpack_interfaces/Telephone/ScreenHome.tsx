@@ -267,6 +267,7 @@ export const ScreenHome = (props: {
                 text="Галерея"
                 iconName="file-image"
                 iconColor="orange"
+                onClick={() => navigateTo(NavigableApps.Gallery)} // CRIMSON EDIT ADDITION - phone media
               />
             </Stack.Item>
             <Stack.Item>
@@ -275,6 +276,7 @@ export const ScreenHome = (props: {
                 text="Камера"
                 iconName="camera"
                 iconColor="black"
+                onClick={() => navigateTo(NavigableApps.Camera)} // CRIMSON EDIT ADDITION - phone media
               />
             </Stack.Item>
             <Stack.Item>

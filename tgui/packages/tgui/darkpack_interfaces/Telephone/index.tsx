@@ -8,8 +8,10 @@ import type { BooleanLike } from 'tgui-core/react';
 
 import { ScreenBackgrounds } from './ScreenBackgrounds';
 import { ScreenBrowser } from './ScreenBrowser';
+import { ScreenCamera } from './ScreenCamera'; // CRIMSON EDIT ADDITION - phone media
 import { ScreenContacts } from './ScreenContacts';
 import { type EndpostPost, ScreenEndpostFeed } from './ScreenEndpostFeed'; // CORVAX EDIT CHANGE - comments, replies and likes in EndPost. ORIGINAL: import { ScreenEndpost } from './ScreenEndpost';
+import { ScreenGallery } from './ScreenGallery'; // CRIMSON EDIT ADDITION - phone media
 import { ScreenHome } from './ScreenHome';
 import { ScreenCalling, ScreenInCall } from './ScreenInCall';
 import { ScreenMessages } from './ScreenMessages';
@@ -56,11 +58,32 @@ export type NewscasterChannelEntry = {
   censored: BooleanLike;
   ref: string;
 };
+// CRIMSON EDIT ADDITION START - phone media
+export type PhonePhoto = { id: number; url: string };
+export type GroupMember = { number: string; name: string };
+export type GroupMessage = {
+  sender_name: string;
+  number: string;
+  message_text: string;
+  time: string;
+  is_outgoing: BooleanLike;
+  photo: string | null;
+  system: BooleanLike;
+};
+export type GroupChat = {
+  id: number;
+  name: string;
+  members: GroupMember[];
+  last_message_text: string;
+  last_timestamp: number;
+};
+// CRIMSON EDIT ADDITION END - phone media
 
 export type ConversationMessage = {
   message_text: string;
   is_outgoing: BooleanLike;
   time: string;
+  photo: string | null; // CRIMSON EDIT ADDITION - phone media
 };
 
 export type Conversation = {
@@ -100,6 +123,19 @@ export type Data = {
 
   conversations: Conversation[];
   current_conversation_messages: ConversationMessage[];
+  // CRIMSON EDIT ADDITION START - phone media
+  phone_photos: PhonePhoto[];
+  phone_photos_max: number;
+  camera_aiming: BooleanLike;
+  camera_selfie: BooleanLike;
+  /** Url of the shot waiting to be saved or thrown away */
+  camera_pending: string | null;
+  /** A phone that only dials and takes calls */
+  calls_only: BooleanLike;
+  group_chats: GroupChat[];
+  current_group: (GroupChat & { messages: GroupMessage[] }) | null;
+  group_max_members: number;
+  // CRIMSON EDIT ADDITION END - phone media
 
   // CORVAX EDIT ADDITION START - EndPost feed
   posts: EndpostPost[];
@@ -122,6 +158,10 @@ export enum NavigableApps {
   SoundSettings,
   SoundSettingsNotificationSound, // CRIMSON EDIT ADDITION - notification sounds
   Endpost,
+  // CRIMSON EDIT ADDITION START - phone media
+  Camera,
+  Gallery,
+  // CRIMSON EDIT ADDITION END - phone media
 }
 
 const PhysicalScreen = memo(
@@ -190,6 +230,12 @@ const PhysicalScreen = memo(
               setApp={setApp}
             />
           );
+        // CRIMSON EDIT ADDITION START - phone media
+        case NavigableApps.Camera:
+          return <ScreenCamera setApp={setApp} />;
+        case NavigableApps.Gallery:
+          return <ScreenGallery setApp={setApp} />;
+        // CRIMSON EDIT ADDITION END - phone media
         case NavigableApps.Backgrounds:
           return <ScreenBackgrounds setApp={setApp} />;
         case NavigableApps.Settings:
@@ -333,6 +379,13 @@ export const Telephone = (props) => {
     return setAppOriginal(nextState);
   };
   // CRIMSON EDIT ADDITION END
+  // CRIMSON EDIT ADDITION START - phone media
+  // A payphone has no home screen and no apps: it stays on the dialer
+  const callsOnly = !!data.calls_only;
+  if (callsOnly) {
+    app = NavigableApps.Phone;
+  }
+  // CRIMSON EDIT ADDITION END - phone media
 
   return (
     <Window width={285} height={530}>
@@ -344,7 +397,7 @@ export const Telephone = (props) => {
           phoneInCall={!!data.phone_in_call}
           phoneRinging={!!data.phone_ringing}
         />
-        <NavigationBar app={app} setApp={setApp} act={act} />
+        {!callsOnly && <NavigationBar app={app} setApp={setApp} act={act} />}
       </Window.Content>
     </Window>
   );

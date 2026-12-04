@@ -206,6 +206,7 @@
 	return ..()
 
 /obj/item/smartphone/ui_interact(mob/user, datum/tgui/ui)
+	deliver_phone_photos(user) // CORVAX EDIT ADD - PHONE_MEDIA
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "Telephone")
@@ -240,8 +241,8 @@
 			"number" = number,
 		))
 	data["published_numbers"] = published_numbers
-	data["sim_published"] = sim_card.published
-	data["sim_published_name"] = sim_card.published_name
+	data["sim_published"] = sim_card?.published // CORVAX EDIT CHANGE - no SIM card. ORIGINAL: data["sim_published"] = sim_card.published
+	data["sim_published_name"] = sim_card?.published_name // CORVAX EDIT CHANGE - no SIM card. ORIGINAL: data["sim_published_name"] = sim_card.published_name
 
 	var/list/our_contacts = list()
 	for(var/datum/phonecontact/contact in contacts)
@@ -607,9 +608,11 @@
 			// CRIMSON EDIT ADDITION END
 			return TRUE
 		if("send_message")
-			var/contact_number = params["contact_number"]
-			var/message_text = params["message_text"]
-			if(!contact_number || !message_text)
+			// CORVAX EDIT CHANGE START - PHONE_MEDIA. ORIGINAL: var/contact_number = params["contact_number"] / var/message_text = params["message_text"] / if(!contact_number || !message_text)
+			var/contact_number = phone_clean_number(params["contact_number"])
+			var/message_text = phone_clean_text(params["message_text"])
+			if(!contact_number || !message_text || !sim_card || !sms_ready(user))
+			// CORVAX EDIT CHANGE END
 				return FALSE
 			send_text_message(user, contact_number, message_text)
 			if(ringer)
@@ -666,14 +669,14 @@
 	conversation.add_message(message_text, TRUE)
 
 	var/obj/item/smartphone/receiving_phone = SSphones.get_phone_from_number(contact_number)
-	if(receiving_phone)
+	if(receiving_phone?.takes_messages_from(sim_card.phone_number)) // CORVAX EDIT CHANGE - PHONE_MEDIA. ORIGINAL: if(receiving_phone)
 		var/recv_contact_name = receiving_phone.get_number_contact_name(sim_card.phone_number)
 		var/datum/phone_conversation/recv_conversation = receiving_phone.get_conversation(sim_card.phone_number)
 		if(!recv_conversation)
 			recv_conversation = new(recv_contact_name, sim_card.phone_number)
 			receiving_phone.conversations += recv_conversation
 		recv_conversation.add_message(message_text, FALSE)
-		addtimer(CALLBACK(receiving_phone, PROC_REF(after_text_received), contact_name, message_text), rand(1 SECONDS, 2 SECONDS)) //simulate random delay before sending an audible/visible alert
+		addtimer(CALLBACK(receiving_phone, PROC_REF(after_text_received), recv_contact_name, message_text), rand(1 SECONDS, 2 SECONDS)) //simulate random delay before sending an audible/visible alert // CORVAX EDIT CHANGE - PHONE_MEDIA. ORIGINAL: addtimer(CALLBACK(receiving_phone, PROC_REF(after_text_received), contact_name, message_text), ...)
 		log_phone("[key_name(user)] sent a text to [contact_number]: [message_text]", list("sender" = contact_name, "receiver" = recv_contact_name, "message" = message_text))
 	return TRUE
 
@@ -696,6 +699,7 @@
 			"message_text" = msg.message_text,
 			"time" = msg.time,
 			"is_outgoing" = msg.is_outgoing,
+			"photo" = msg.photo?.url(), // CORVAX EDIT ADD - PHONE_MEDIA
 		))
 
 	return formatted_messages
@@ -707,7 +711,23 @@
 // CORVAX EDIT REMOVAL - /obj/item/smartphone/proc/submit_post() moved to modular_corvax/modules/phones/code/endpost_feed.dm ("submit_post" in ui_act)
 
 /obj/item/smartphone/proc/endpost_registration(mob/user)
+	// CORVAX EDIT ADD START - PHONE_MEDIA
+	var/mob/living/living_user = user
+	if(endpost_username && !(istype(living_user) && living_user.st_get_stat(STAT_TECHNOLOGY) >= 3))
+		return FALSE
+	// CORVAX EDIT ADD END
 	var/new_username = tgui_input_text(user, "Придумайте имя пользователя:", "Регистрация в EndPost", max_length = 14) //max size of 14 chars or it starts bumping elements around
+	// CORVAX EDIT ADD START - PHONE_MEDIA
+	new_username = trim(new_username)
+	if(!new_username || QDELETED(src))
+		return FALSE
+	if(!endpost_username_allowed(new_username))
+		to_chat(user, span_warning("В имени можно использовать только русские и латинские буквы, цифры, пробел, дефис, подчёркивание и точку."))
+		return FALSE
+	if(endpost_username_taken(new_username))
+		balloon_alert(user, "имя занято!")
+		return FALSE
+	// CORVAX EDIT ADD END
 	log_phone("[key_name(user)] [endpost_username ? "updated" : "registered"] their username as [new_username]")
 	endpost_username = new_username
 	return TRUE

@@ -23,6 +23,7 @@
 /datum/phone_conversation/proc/add_message(message_text, is_outgoing = FALSE)
 	var/datum/phone_message/new_message = new /datum/phone_message(contact_name, contact_number, message_text, is_outgoing)
 	messages += new_message
+	trim_history() // CORVAX EDIT ADD - PHONE_MEDIA
 	return new_message
 
 /datum/phone_conversation/New(contact_name, contact_number)

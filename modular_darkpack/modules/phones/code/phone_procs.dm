@@ -182,7 +182,7 @@
 		// playsound(src, 'modular_darkpack/modules/phones/sounds/text_receive.ogg', 50, TRUE, 0, 2) // This could prob use a better notification // CRIMSON EDIT REMOVAL
 		play_notification_sound() // CRIMSON EDIT ADDITION
 	if(vibration || ringer)
-		balloon_alert_to_viewers("[app]:[title]", vision_distance = SAMETILE_MESSAGE_RANGE)
+		balloon_alert_to_viewers("[app]:[phone_notification_title(title)]", vision_distance = SAMETILE_MESSAGE_RANGE) // CORVAX EDIT CHANGE - PHONE_MEDIA. ORIGINAL: balloon_alert_to_viewers("[app]:[title]", vision_distance = SAMETILE_MESSAGE_RANGE)
 		show_notification_in_chat(app, title, body) // CORVAX EDIT ADD
 
 #undef VIBRATION_LOOP_DURATION

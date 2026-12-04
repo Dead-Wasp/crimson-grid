@@ -19,7 +19,7 @@
 
 /proc/endpost_notify_phones(author, body, obj/item/smartphone/author_phone)
 	for(var/obj/item/smartphone/listening_phone as anything in GLOB.phones_list)
-		if(listening_phone == author_phone || !listening_phone.endpost_notifications || !listening_phone.sim_card)
+		if(listening_phone == author_phone || !listening_phone.endpost_notifications || !listening_phone.sim_card || listening_phone.calls_only)
 			continue
 		listening_phone.receive_notification("EndPost", author, body)
 

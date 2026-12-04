@@ -6,6 +6,10 @@
 #define ENDPOST_MAX_LENGTH 140
 /// How long changes to the feed gather before it goes out to open phones in one go
 #define ENDPOST_PUSH_DELAY (1 SECONDS)
+/// How long likes gather before the feed goes out to everyone: a like is not worth a send to the whole city
+#define ENDPOST_LIKE_PUSH_DELAY (10 SECONDS)
+/// A delivery of a phone's state that has not ended by now is taken for lost, so a new one may start
+#define ENDPOST_DELIVERY_TIMEOUT (15 SECONDS)
 /// How often one person may post, comment and like
 #define ENDPOST_POST_COOLDOWN (30 SECONDS)
 #define ENDPOST_COMMENT_COOLDOWN (5 SECONDS)
@@ -16,6 +20,10 @@
 /obj/item/smartphone
 	/// TRUE while the EndPost app is on screen: only then is the feed sent to the window
 	var/endpost_open = FALSE
+	/// When the phone's state started on its way to the open windows; far in the past when nothing is on its way
+	var/phone_state_delivering = -INFINITY
+	/// The state changed again while it was being delivered
+	var/phone_state_stale = FALSE
 
 // Globals rather than subsystem vars: when the MC restarts, the darkpack SSphones Recover() carries over only its own lists. A counter starting from 1 again would give new posts the ids of old ones
 /// Number the next post or comment gets. Posts are found by it: their place in the feed shifts as old ones go
@@ -45,6 +53,7 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 	post["likes"] = list()
 	SSphones.endpost_posts += list(post)
 	if(length(SSphones.endpost_posts) > ENDPOST_MAX_POSTS)
+		endpost_release_photos(SSphones.endpost_posts[1])
 		SSphones.endpost_posts.Cut(1, 2)
 	endpost_push_feed()
 
@@ -84,6 +93,7 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 				"body" = comment["body"],
 				"time" = comment["time"],
 				"mine" = endpost_owns(comment),
+				"photo" = endpost_photo_url(comment),
 			))
 		var/list/likes = post["likes"]
 		UNTYPED_LIST_ADD(feed, list(
@@ -96,6 +106,7 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 			"likes" = length(likes),
 			"liked" = (WEAKREF(src) in likes),
 			"comments" = comments,
+			"photo" = endpost_photo_url(post),
 		))
 	.["posts"] = feed
 
@@ -103,15 +114,43 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 	. = ..()
 	endpost_open = FALSE
 
-/// Sends the phone's static data (the EndPost feed and its settings) to everyone looking at it. Goes around the static data throttle: that one covers the screen with a loading notice
+/// Sends the phone's static data (the EndPost feed, photos, group chats) to everyone looking at it. Goes around the static data throttle: that one covers the screen with a loading notice
 /obj/item/smartphone/proc/push_phone_state()
-	for(var/datum/tgui/viewer as anything in open_uis)
-		viewer.send_full_update(always_instant = TRUE)
+	// One delivery at a time: whatever changes while it runs goes out in one more pass after it
+	if(world.time < phone_state_delivering + ENDPOST_DELIVERY_TIMEOUT)
+		phone_state_stale = TRUE
+		return
+	phone_state_delivering = world.time
+	INVOKE_ASYNC(src, PROC_REF(deliver_phone_state))
+
+/// Photos go ahead of the data naming them: a window told of a picture it has not received yet shows a broken one for good
+/obj/item/smartphone/proc/deliver_phone_state()
+	do
+		phone_state_stale = FALSE
+		for(var/datum/tgui/viewer as anything in open_uis?.Copy())
+			deliver_phone_photos(viewer.user)
+			if(!QDELETED(viewer))
+				viewer.send_full_update(always_instant = TRUE)
+	while(phone_state_stale && !QDELETED(src))
+	phone_state_delivering = -INFINITY
+
+/// Lets go of the photos of a post or comment that is leaving the feed
+/proc/endpost_release_photos(list/entry)
+	var/datum/phone_photo/photo = entry["photo"]
+	photo?.release()
+	entry["photo"] = null
+	for(var/list/comment as anything in entry["comments"])
+		endpost_release_photos(comment)
 
 /// Whether this phone wrote the post or comment, and may delete it
 /obj/item/smartphone/proc/endpost_owns(list/entry)
 	var/datum/weakref/owner = entry["owner"]
 	return owner?.resolve() == src
+
+/// Url of the photo attached to a post or comment, null when there is none
+/proc/endpost_photo_url(list/entry)
+	var/datum/phone_photo/photo = entry["photo"]
+	return photo?.url()
 
 /obj/item/smartphone/ui_act(action, params, datum/tgui/ui)
 	. = ..()
@@ -130,20 +169,22 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 
 		if("submit_post")
 			var/body = endpost_clean_text(params["body"])
-			if(!body || !endpost_username)
+			var/datum/phone_photo/photo = find_gallery_photo(params["photo"])
+			if(!(body || photo) || !endpost_username)
 				return TRUE
 			if(!endpost_cooldown_ready(user, "post", ENDPOST_POST_COOLDOWN))
 				balloon_alert(user, "слишком часто!")
 				return TRUE
 			endpost_publish(list(
-				"body" = body,
+				"body" = body || "",
 				"date" = phone_date_ru(),
 				"time" = server_timestamp("hh:mm", ic_time = TRUE),
 				"author" = endpost_username,
 				"owner" = WEAKREF(src),
+				"photo" = photo?.hold(),
 			))
-			log_phone("[key_name(user)] submitted a new endpost: [body] as [endpost_username]")
-			endpost_notify_phones(endpost_username, body, src)
+			log_phone("[key_name(user)] submitted a new endpost: [body][photo ? " with photo [photo.asset_name]" : ""] as [endpost_username]")
+			endpost_notify_phones(endpost_username, body || "Фотография", src)
 			return TRUE
 
 		if("endpost_like")
@@ -157,13 +198,16 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 				likes -= ours
 			else
 				likes += ours
-			endpost_push_feed()
+			// The one who pressed sees it at once; the rest of the city gets likes in batches
+			push_phone_state()
+			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(endpost_send_feed)), ENDPOST_LIKE_PUSH_DELAY, TIMER_UNIQUE)
 			return TRUE
 
 		if("endpost_comment")
 			var/list/post = endpost_find_post(params["post"])
 			var/body = endpost_clean_text(params["body"])
-			if(!post || !body || !endpost_username)
+			var/datum/phone_photo/photo = find_gallery_photo(params["photo"])
+			if(!post || !(body || photo) || !endpost_username)
 				return TRUE
 			if(!endpost_cooldown_ready(user, "comment", ENDPOST_COMMENT_COOLDOWN))
 				balloon_alert(user, "слишком часто!")
@@ -173,22 +217,24 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 			var/list/comments = post["comments"]
 			comments += list(list(
 				"id" = GLOB.endpost_next_id++,
-				"body" = body,
+				"body" = body || "",
 				"time" = server_timestamp("hh:mm", ic_time = TRUE),
 				"author" = endpost_username,
 				"owner" = WEAKREF(src),
 				"reply_to" = answered?["author"],
+				"photo" = photo?.hold(),
 			))
 			if(length(comments) > ENDPOST_MAX_COMMENTS)
+				endpost_release_photos(comments[1])
 				comments.Cut(1, 2)
-			log_phone("[key_name(user)] commented on the endpost by [post["author"]][answered ? " in reply to [answered["author"]]" : ""]: [body] as [endpost_username]")
+			log_phone("[key_name(user)] commented on the endpost by [post["author"]][answered ? " in reply to [answered["author"]]" : ""]: [body][photo ? " with photo [photo.asset_name]" : ""] as [endpost_username]")
 			endpost_push_feed()
 			// A reply is heard by whoever it answers, a plain comment by the post's author: if they keep EndPost notifications on, and about one person at most once in a while
 			var/datum/weakref/heard_ref = answered ? answered["owner"] : post["owner"]
 			var/obj/item/smartphone/heard_phone = heard_ref?.resolve()
 			if(heard_phone && heard_phone != src && heard_phone.sim_card && heard_phone.endpost_notifications \
 				&& endpost_cooldown_ready(user, "reply:[REF(heard_phone)]", ENDPOST_REPLY_NOTIFY_COOLDOWN))
-				heard_phone.receive_notification("EndPost", "ответ от [endpost_username]", body)
+				heard_phone.receive_notification("EndPost", "ответ от [endpost_username]", body || "Фотография")
 			return TRUE
 
 		if("endpost_delete")
@@ -196,6 +242,7 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 			if(!post || !(endpost_owns(post) || is_admin(user.client)))
 				return TRUE
 			SSphones.endpost_posts -= list(post)
+			endpost_release_photos(post)
 			log_phone("[key_name(user)] removed an endpost: [post["body"]] by [post["author"]]", list("author" = post["author"], "body" = post["body"]))
 			endpost_push_feed()
 			return TRUE
@@ -206,6 +253,7 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 			if(!comment || !(endpost_owns(comment) || is_admin(user.client)))
 				return TRUE
 			post["comments"] -= list(comment)
+			endpost_release_photos(comment)
 			log_phone("[key_name(user)] removed a comment: [comment["body"]] by [comment["author"]]")
 			endpost_push_feed()
 			return TRUE
@@ -221,6 +269,8 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 #undef ENDPOST_MAX_COMMENTS
 #undef ENDPOST_MAX_LENGTH
 #undef ENDPOST_PUSH_DELAY
+#undef ENDPOST_LIKE_PUSH_DELAY
+#undef ENDPOST_DELIVERY_TIMEOUT
 #undef ENDPOST_POST_COOLDOWN
 #undef ENDPOST_COMMENT_COOLDOWN
 #undef ENDPOST_LIKE_COOLDOWN
