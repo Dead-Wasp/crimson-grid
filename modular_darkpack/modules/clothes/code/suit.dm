@@ -521,6 +521,7 @@
 	icon_state = "capvest"
 	desc = "Композитный бронежилет с маркировкой SFPD и усиленной защитой. На этом капитанские знаки различия."
 	armor_type = /datum/armor/highly_protective_vest
+	flags_inv = HIDEMUTWINGS // CORVAX EDIT ADD - Gargoyle wings cannot open under the vest
 
 /datum/armor/highly_protective_vest
 	melee = 75
@@ -541,6 +542,7 @@
 	slowdown = 0.3
 	masquerade_violating = TRUE
 	body_parts_covered = CHEST|GROIN|LEGS|ARMS	// CORVAX EDIT
+	flags_inv = HIDEMUTWINGS // CORVAX EDIT ADD - Gargoyle wings cannot open under the vest
 
 /obj/item/clothing/suit/vampire/eod
 	name = "EOD suit"

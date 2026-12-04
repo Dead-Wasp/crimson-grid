@@ -546,6 +546,7 @@
 	icon_state = "knight_green"
 	inhand_icon_state = null
 	texture_type = /datum/bodypart_texture/mesh/biosuit_dark
+	flags_inv = HIDEJUMPSUIT // CORVAX EDIT ADD - Wings cannot open under plate armour
 	allowed = list(
 		/obj/item/banner,
 		/obj/item/claymore,

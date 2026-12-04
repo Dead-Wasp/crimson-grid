@@ -8,6 +8,7 @@
 
 /datum/bodypart_overlay/mutant/wings/functional/gargoyle
 	var/hidden = FALSE
+	slot_blocker = HIDEJUMPSUIT | HIDEMUTWINGS // CORVAX EDIT ADD - Vests that leave the jumpsuit visible still cover the wings
 
 //using parent's example with open or closed wings
 /datum/bodypart_overlay/mutant/wings/functional/gargoyle/icon_render_key(obj/item/bodypart/limb)
