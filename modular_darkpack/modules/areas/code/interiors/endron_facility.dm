@@ -18,6 +18,7 @@
 	icon_state = "supply"
 	zone_type = ZONE_NO_MASQUERADE
 	fire_controled = FALSE
+	outdoors = TRUE	// CORVAX EDIT
 
 /area/vtm/interior/endron_facility/forest
 	name = "Endron Forest Worksite"

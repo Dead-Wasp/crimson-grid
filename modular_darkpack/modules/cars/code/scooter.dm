@@ -26,7 +26,7 @@
 
 	paint_overlay_state = "color"
 	front_overlay_state = "base_front"
-	front_paint_overlay_state = "color_front_paint"
+	front_paint_overlay_state = "color_front"	// CORVAX EDIT FIX
 	rider_pixel_y = 6
 
 	turn_speed_divisor = 5
@@ -36,13 +36,28 @@
 	max_speed = 96
 	eject_speed_threshold = 8
 
-/// Scooter with a random matte factory paint job.
+/// CORVAX EDIT : Scooter with a random factory paint job.
 /obj/darkpack_car/scooter/rand/Initialize(mapload)
 	paint_color = pick(
-		"#1c1c1c", // matte black
-		"#a32626", // matte red
-		"#1e3f6e", // matte blue
-		"#2f5233", // matte green
-		"#6e6e6e", // matte grey
+		"#7B1F1F",	// candy dark cherry Red
+		"#8B0000",	// candy dark red
+		"#A32626", // matte red
+		"#C62828",	// sunset red
+		"#D92D01",	// dragon red
+		"#F1C40F",	// impact yellow
+		"#D0FE1D",	// lime yellow
+		"#2F5233", // matte green
+		"#2E8B57",	// lush green metallic
+		"#4C7B66",	// smaragd grün
+		"#191970",	// midnight blue
+		"#1E3A8A",	// burning blue
+		"#1C3D5A", // deep ocean blue
+		"#1E3F6E", // matte blue
+		"#006F86",	// capri blue
+		"#1C1C1C", // matte black
+		"#4A4A4A",	// dark gray metallic h
+		"#6E6E6E", // matte grey
+		"#C0C0C0", // silver
+		"#F5F5F5",	// pearl silky white
 	)
 	return ..()
