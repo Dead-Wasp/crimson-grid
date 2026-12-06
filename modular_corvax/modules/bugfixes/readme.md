@@ -1,6 +1,6 @@
 ## Bugfixes
 
-Module ID: ATM_PIN, ROULETTE_CARDS, VITAE_FEEDING_LOCK, SAFE_IMAGE_URLS, ZULO_NONLETHALS, JITTER_Z_CHANGE, STATUE_FORM_ALPHA, GARGOYLE_WINGS_MASQUERADE, FORM_GEAR
+Module ID: ATM_PIN, ROULETTE_CARDS, VITAE_FEEDING_LOCK, SAFE_IMAGE_URLS, ZULO_NONLETHALS, JITTER_Z_CHANGE, STATUE_FORM_ALPHA, GARGOYLE_WINGS_MASQUERADE, FORM_GEAR, ABILITY_RANGE_RECHECK
 
 ### Description:
 
@@ -17,6 +17,10 @@ Assorted fixes to upstream behaviour.
 - **GARGOYLE_WINGS_MASQUERADE.** Spread gargoyle wings breach the Masquerade like an inhuman face: once per turn, if a conscious witness is in view, the wings are not tucked, clothing does not hide them (`slot_blocker`) and the gargoyle is not in statue form. Witness reason: flying or walking with spread wings. Clothing whose `flags_inv` matches `slot_blocker` cannot be put on while wings are spread, and wings cannot be spread while such clothing is worn. Outfits still equip such clothing; the wings end up tucked under it.
 - **FORM_GEAR.** Entering Obtenebration Tenebrous Form or Vicissitude Blood Form drops all held and equipped items (including pockets) and blocks equipping items for as long as the form lasts. Hands are unusable in both through `TRAIT_HANDS_BLOCKED`.
 - **JITTER_Z_CHANGE.** The jitter shake (`do_jitter_animation`, a looped parallel `animate()`) keeps rendering on the client with the old plane offset after the mob moves to a z level on another plane layer (stairs, ladders, manholes). The emissive blockers of the stale appearance then draw on the game plane and the mob shows as a black silhouette until the shake ends. Jitter now stops the running animation on such a z change; the next jitter tick starts a new one with the current planes.
+- **ABILITY_RANGE_RECHECK.** Range, direct sight and target state were checked only when an ability started, so a caster could open its prompt, walk away and still hit the target. `/datum/discipline_power/proc/can_still_affect` repeats those checks after the wait: `pre_activation()` calls it for every targeted power, and powers that wait inside `activate()` call it themselves.
+  - A target on a connected z level (seen through open space) stays valid, as it is on activation.
+  - Gifts and rituals have no such framework and re-check their own bound: Eye Drink (corpse next to the garou, eyes in it), Fatal Flaw (sight distance), Comforting Darkness, the gargoyle and zombie rituals (invoker at the rune, bodies still on it), Vaulderie goblet (still held next to the drinker).
+  - Baal's Caress and Comforting Darkness also spend no more blood than the caster has left.
 - One-line fixes:
   - Conjured flames had `heat` 0 and could not light anything.
   - Putrefaction rolled 1 die because its roll subtype path was wrong. It rolls the full pool now, and its damage per success is halved to 12.5.
@@ -44,9 +48,15 @@ Assorted fixes to upstream behaviour.
 - `modular_darkpack/modules/external_organs/code/gargoyle_wings.dm`: `on_mob_insert`, `toggle_gargoyle_wings/Activate` (GARGOYLE_WINGS_MASQUERADE)
 - `modular_darkpack/modules/powers/code/discipline/obtenebration/obtenebration.dm`: `tenebrous_form` `activate`, `deactivate`, `proc/block_shadow_equip` (FORM_GEAR)
 - `modular_darkpack/modules/powers/code/discipline/vicissitude/blood_form.dm`: `/datum/species/tzimisce_blood_form` `inherent_traits`, `on_species_gain`, `on_species_loss`, `proc/block_blood_form_equip` (FORM_GEAR)
+- ABILITY_RANGE_RECHECK, under `modular_darkpack/modules/`:
+  - `powers/code/discipline/__discipline_power.dm`: `pre_activation`
+  - `powers/code/discipline/`: `mytherceria.dm` (`darkling_trickery`, `riddle_phantastique`), `dementation.dm` (`eyes_of_chaos`), `melpominee.dm` (`the_missing_voice`), `auspex/auspex.dm` (`telepathy`), `dominate/dominate.dm` (`autonomic_mastery`), `obeah/obeah.dm` (`mens_sana`), `daimonion/daimonion.dm` (`condemnation`), `presence/presence.dm` (`dread_gaze`), `quietus/quietus.dm` (`dagons_call`, `baals_caress`)
+  - `werewolf_the_apocalypse/code/gifts/`: `innate/eye_drink.dm`, `tribes/shadowlords.dm` (`fatal_flaw`)
+  - rituals: `ritual_abyss_mysticism/code/rituals/comforting_darkness.dm`, `ritual_thaumaturgy/rituals/gargoyle_transformation.dm`, `ritual_necromancy/code/rituals/zombie.dm`, `sabbat/code/vaulderie_goblet.dm`
 
 ### Modular Overrides:
 
+- `code/ability_range_recheck.dm`: `/datum/discipline_power/proc/can_still_affect`, `/datum/action/cooldown/power/gift/eye_drink/proc/can_still_drink` (ABILITY_RANGE_RECHECK)
 - `code/conjured_flame_heat.dm`: `/obj/item/lighter/conjured/flame` `heat`
 - `code/jitter_z_change.dm`: `/datum/status_effect/jitter/on_apply`, `on_remove`, `proc/stop_shake_on_z_layer_change`
 - `code/safe_image_urls.dm`: `GLOB.safe_image_hosts`, `/proc/is_safe_image_url`
