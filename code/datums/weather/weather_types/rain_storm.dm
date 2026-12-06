@@ -77,7 +77,7 @@
 
 /particles/weather/rain_storm
 	icon = 'icons/effects/particles/generic.dmi'
-	icon_state = "drop"
+	icon_state = "cross"
 	color = "#ccffff"
 	position = generator(GEN_BOX, list(-510, -256, 0), list(400, 512, 0))
 	grow = list(-0.01, -0.01)
