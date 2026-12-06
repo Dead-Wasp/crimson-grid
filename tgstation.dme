@@ -7352,6 +7352,7 @@
 #include "modular_corvax\modules\bugfixes\code\gargoyle_wings_masquerade.dm"
 #include "modular_corvax\modules\bugfixes\code\safe_image_urls.dm"
 #include "modular_corvax\modules\bugfixes\code\vitae_feeding_lock.dm"
+#include "modular_corvax\modules\bugfixes\code\wall_graffiti.dm"
 #include "modular_corvax\modules\bugfixes\code\zulo_nonlethals.dm"
 #include "modular_corvax\modules\cargo\code\supply_packs\weapons.dm"
 #include "modular_corvax\modules\chat_emotes\code\chat_emotes.dm"

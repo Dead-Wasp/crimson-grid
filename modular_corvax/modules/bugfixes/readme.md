@@ -1,6 +1,6 @@
 ## Bugfixes
 
-Module ID: ATM_PIN, ROULETTE_CARDS, VITAE_FEEDING_LOCK, SAFE_IMAGE_URLS, ZULO_NONLETHALS, JITTER_Z_CHANGE, STATUE_FORM_ALPHA, GARGOYLE_WINGS_MASQUERADE, FORM_GEAR, ABILITY_RANGE_RECHECK
+Module ID: ATM_PIN, ROULETTE_CARDS, VITAE_FEEDING_LOCK, SAFE_IMAGE_URLS, ZULO_NONLETHALS, JITTER_Z_CHANGE, STATUE_FORM_ALPHA, GARGOYLE_WINGS_MASQUERADE, FORM_GEAR, ABILITY_RANGE_RECHECK, WALL_GRAFFITI
 
 ### Description:
 
@@ -26,6 +26,7 @@ Assorted fixes to upstream behaviour.
   - Putrefaction rolled 1 die because its roll subtype path was wrong. It rolls the full pool now, and its damage per success is halved to 12.5.
   - Headshots were hidden for non-donators; the gate is removed.
   - Ghoul vitae message runtimed on mindless mobs.
+  - WALL_GRAFFITI: mapped wall graffiti (`/obj/effect/decal/graffiti`) lies on the floor below a wall and is shifted onto it with `pixel_z`. It drew on the floor plane, under the wall, so the wall hid it; it is on the game plane now.
 
 ### TG Proc/File Changes:
 
@@ -62,6 +63,7 @@ Assorted fixes to upstream behaviour.
 - `code/safe_image_urls.dm`: `GLOB.safe_image_hosts`, `/proc/is_safe_image_url`
 - `code/vitae_feeding_lock.dm`: `/datum/status_effect/receiving_vitae`, `give_vitae/proc/claim_vitae_target`, `release_vitae_target`
 - `code/zulo_nonlethals.dm`: `/datum/status_effect/tased/on_apply`, `handtaser/baton_effect`, `handtaser/get_stun_description`, `/mob/living/carbon/human/is_pepper_proof`
+- `code/wall_graffiti.dm`: `/obj/effect/decal/graffiti` `plane`, `layer` (WALL_GRAFFITI)
 - `code/gargoyle_wings_masquerade.dm`: `/obj/item/organ/wings/functional/gargoyle` `wings_masquerade_cooldown`, `outfit_equipping`, `on_life`, `proc/wings_seen`, `proc/blocks_equip`, `proc/tuck_if_covered`; `/mob/living/carbon/human/can_equip`; `/datum/outfit/equip` (GARGOYLE_WINGS_MASQUERADE)
 
 ### Defines:
