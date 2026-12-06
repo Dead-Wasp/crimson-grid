@@ -1,6 +1,6 @@
 ## Bugfixes
 
-Module ID: ATM_PIN, ROULETTE_CARDS, VITAE_FEEDING_LOCK, SAFE_IMAGE_URLS, ZULO_NONLETHALS, JITTER_Z_CHANGE, STATUE_FORM_ALPHA, GARGOYLE_WINGS_MASQUERADE, FORM_GEAR, ABILITY_RANGE_RECHECK, WALL_GRAFFITI
+Module ID: ATM_PIN, ROULETTE_CARDS, VITAE_FEEDING_LOCK, SAFE_IMAGE_URLS, ZULO_NONLETHALS, JITTER_Z_CHANGE, STATUE_FORM_ALPHA, GARGOYLE_WINGS_MASQUERADE, FORM_GEAR, ABILITY_RANGE_RECHECK, WALL_GRAFFITI, FLIGHT_ON_DEATH
 
 ### Description:
 
@@ -17,6 +17,10 @@ Assorted fixes to upstream behaviour.
 - **GARGOYLE_WINGS_MASQUERADE.** Spread gargoyle wings breach the Masquerade like an inhuman face: once per turn, if a conscious witness is in view, the wings are not tucked, clothing does not hide them (`slot_blocker`) and the gargoyle is not in statue form. Witness reason: flying or walking with spread wings. Clothing whose `flags_inv` matches `slot_blocker` cannot be put on while wings are spread, and wings cannot be spread while such clothing is worn. Outfits still equip such clothing; the wings end up tucked under it.
 - **FORM_GEAR.** Entering Obtenebration Tenebrous Form or Vicissitude Blood Form drops all held and equipped items (including pockets) and blocks equipping items for as long as the form lasts. Hands are unusable in both through `TRAIT_HANDS_BLOCKED`.
 - **JITTER_Z_CHANGE.** The jitter shake (`do_jitter_animation`, a looped parallel `animate()`) keeps rendering on the client with the old plane offset after the mob moves to a z level on another plane layer (stairs, ladders, manholes). The emissive blockers of the stale appearance then draw on the game plane and the mob shows as a black silhouette until the shake ends. Jitter now stops the running animation on such a z change; the next jitter tick starts a new one with the current planes.
+- **FLIGHT_ON_DEATH.** Fliers stayed in the air after death, so a corpse hung over open space instead of falling.
+  - Corax (raven and hybrid forms) only land with the flight button. They now land as soon as they fall unconscious, into crit or die (the button's stat signal).
+  - Gargoyle wings land from `on_life`, which a dead body does not run. They now close on the first death tick (`on_death`); unconscious gargoyles already landed through `can_fly()`. Formaldehyde stops `on_death`, so an embalmed gargoyle corpse keeps hovering.
+  - Obtenebration Tenebrous Form ends when its owner dies, which drops the flight with the rest of the form. It still lasts through unconsciousness.
 - **ABILITY_RANGE_RECHECK.** Range, direct sight and target state were checked only when an ability started, so a caster could open its prompt, walk away and still hit the target. `/datum/discipline_power/proc/can_still_affect` repeats those checks after the wait: `pre_activation()` calls it for every targeted power, and powers that wait inside `activate()` call it themselves.
   - A target on a connected z level (seen through open space) stays valid, as it is on activation.
   - Gifts and rituals have no such framework and re-check their own bound: Eye Drink (corpse next to the garou, eyes in it), Fatal Flaw (sight distance), Comforting Darkness, the gargoyle and zombie rituals (invoker at the rune, bodies still on it), Vaulderie goblet (still held next to the drinker).
@@ -65,6 +69,7 @@ Assorted fixes to upstream behaviour.
 - `code/zulo_nonlethals.dm`: `/datum/status_effect/tased/on_apply`, `handtaser/baton_effect`, `handtaser/get_stun_description`, `/mob/living/carbon/human/is_pepper_proof`
 - `code/wall_graffiti.dm`: `/obj/effect/decal/graffiti` `plane`, `layer` (WALL_GRAFFITI)
 - `code/gargoyle_wings_masquerade.dm`: `/obj/item/organ/wings/functional/gargoyle` `wings_masquerade_cooldown`, `outfit_equipping`, `on_life`, `proc/wings_seen`, `proc/blocks_equip`, `proc/tuck_if_covered`; `/mob/living/carbon/human/can_equip`; `/datum/outfit/equip` (GARGOYLE_WINGS_MASQUERADE)
+- `code/flight_on_death.dm`: `/datum/action/innate/togglecorvidflight/update_status_on_signal`, `/datum/action/innate/toggle_fera_flight/update_status_on_signal`, `/obj/item/organ/wings/functional/gargoyle/on_death`, `/datum/discipline_power/obtenebration/tenebrous_form/post_gain`, `proc/on_owner_death` (FLIGHT_ON_DEATH)
 
 ### Defines:
 

@@ -7348,6 +7348,7 @@
 #include "modular_corvax\modules\blood_drinking\code\overfeeding\diablerie\diablerie_locks.dm"
 #include "modular_corvax\modules\bugfixes\code\ability_range_recheck.dm"
 #include "modular_corvax\modules\bugfixes\code\conjured_flame_heat.dm"
+#include "modular_corvax\modules\bugfixes\code\flight_on_death.dm"
 #include "modular_corvax\modules\bugfixes\code\jitter_z_change.dm"
 #include "modular_corvax\modules\bugfixes\code\gargoyle_wings_masquerade.dm"
 #include "modular_corvax\modules\bugfixes\code\safe_image_urls.dm"
