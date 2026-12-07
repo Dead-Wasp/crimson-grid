@@ -37,9 +37,10 @@
 	shoes = /obj/item/clothing/shoes/vampire/white
 	suit =  /obj/item/clothing/suit/vampire/labcoat/director
 	gloves = /obj/item/clothing/gloves/vampire/latex
+	neck = /obj/item/clothing/neck/stethoscope // CORVAX EDIT ADD - MEDICAL_EXAMINATION
 	l_pocket = /obj/item/smartphone/clinic_director
 	r_pocket = /obj/item/vamp/keys/clinics_director
-	backpack_contents = list(/obj/item/card/credit=1, /obj/item/storage/medkit/darkpack/doctor=1)
+	backpack_contents = list(/obj/item/card/credit=1, /obj/item/storage/medkit/darkpack/doctor=1, /obj/item/clothing/head/utility/head_mirror=1, /obj/item/reflexhammer=1) // CORVAX EDIT CHANGE - MEDICAL_EXAMINATION. ORIGINAL: backpack_contents = list(/obj/item/card/credit=1, /obj/item/storage/medkit/darkpack/doctor=1)
 
 	backpack = /obj/item/storage/backpack
 	satchel = /obj/item/storage/backpack/satchel

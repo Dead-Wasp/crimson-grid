@@ -125079,6 +125079,36 @@
 	},
 /turf/open/misc/dirt,
 /area/vtm/interior/wyld/caern)
+"aaa" = (
+/obj/machinery/blood_analyzer,
+/turf/open/floor/iron/small,
+/area/vtm/interior/endron_facility/restricted)
+"aab" = (
+/obj/effect/turf_decal/siding/grey{
+	dir = 9
+	},
+/obj/machinery/blood_analyzer,
+/turf/open/floor/city/plating_mono,
+/area/vtm/interior/clinic)
+"aac" = (
+/obj/effect/turf_decal/siding/grey{
+	dir = 8
+	},
+/obj/machinery/blood_analyzer,
+/turf/open/floor/city/circled/large,
+/area/vtm/interior/clinic)
+"aad" = (
+/obj/effect/turf_decal/siding/white,
+/obj/structure/table,
+/obj/item/clothing/gloves/vampire/latex,
+/obj/item/clothing/mask/surgical,
+/obj/item/storage/box/syringes,
+/turf/open/floor/city/toilet,
+/area/vtm/interior/police/morgue)
+"aae" = (
+/obj/machinery/blood_analyzer,
+/turf/open/floor/city/toilet,
+/area/vtm/interior/police/morgue)
 
 (1,1,1) = {"
 cVX
@@ -220479,7 +220509,7 @@ sah
 mCP
 cEH
 tiR
-eHy
+aab
 kCX
 bRu
 mCP
@@ -225622,7 +225652,7 @@ bUt
 bUt
 ral
 ral
-ral
+aac
 bUt
 bUt
 bUt
@@ -308385,7 +308415,7 @@ jsx
 jsx
 hJo
 hbD
-cYS
+aad
 kfS
 sme
 gYJ
@@ -309157,7 +309187,7 @@ jsx
 hJo
 hJo
 hJo
-vcp
+aae
 kfS
 amI
 fwd
@@ -399854,7 +399884,7 @@ wNL
 bsW
 soM
 sBF
-nHs
+aaa
 myi
 gLB
 dbC
